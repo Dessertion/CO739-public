@@ -1,4 +1,6 @@
 /-
+  # Zorn's lemma #
+
   Zorn's lemma is a classical set theory result whose proof requires the axiom of choice.
   It states that in a partially ordered set in which every chain is bounded above, there
   is a maximal element.
@@ -18,7 +20,7 @@ open Set
 
 
 -- This line gives us a nonempty type `α` with a partial order `≤` to work with,
--- and makes `C,D,S` default to mean sets in `α` and `c,d,x,y` default to mean terms in `α`.
+-- and makes `C,D,S` default to mean sets in `α` and `c,d,x,y` default to mean elements of `α`.
 variable {α : Type*} [Nonempty α] [PartialOrder α] {C D S : Set α} {c d x y : α}
 
 section Bounds
@@ -31,14 +33,12 @@ def IsStrictUB (S : Set α) (b : α) := ∀ x ∈ S, x < b
 
 /-- Every strict upper bound is also a weak upper bound.
 trivial lemmas like the next two are common in mathlib.
-The dot in the theorem name means you can use compact notation to refer to the results;
+The dot in the theorem name means you can use comsspact notation to refer to the results;
 if you have `(h : IsStrictUB S b)`, you can write `h.isUB` to quickly prove `IsUB S b`. -/
 theorem IsStrictUB.isUB (h : IsStrictUB S b) : IsUB S b := by
   sorry
 
-/- (Note the capitalization conventions in results like this.
-The theorem name `isUB` gets lower camel case, even though it proves `IsUB` in upper camel case.)
-Again, we use dot notation; if `h : IsStrictUB S b`, then `h.not_mem` proves `b ∉ S`.-/
+/- Again, we use dot notation; if `h : IsStrictUB S b`, then `h.not_mem` proves `b ∉ S`.-/
 theorem IsStrictUB.not_mem (h : IsStrictUB S b) : b ∉ S := by
   sorry
   -- `exact fun hbS ↦ (h b hbS).ne rfl` works as a one-line proof here.
@@ -51,9 +51,8 @@ end Bounds
 section Chain
 
 /-- `C : Set α` is a chain if any of its two members are comparable under `≤` in one direction or
-another. The definition given here is wrong. Fill in the correct definition. -/
+another. -/
 def IsChain (C : Set α) : Prop := ∀ x y, x ∈ C → y ∈ C → x ≤ y → y ≤ x
-
 
 theorem isChain_empty : IsChain (∅ : Set α) := by
   -- This proof happens to work even with my garbage definition for `IsChain`.
@@ -63,6 +62,7 @@ theorem isChain_empty : IsChain (∅ : Set α) := by
 /- A lemma to make `IsChain` a little more palatable to work with. -/
 theorem IsChain.le_or_le_of_mem_of_mem (hC : IsChain C) (hxC : x ∈ C) (hyC : y ∈ C) :
     x ≤ y ∨ y ≤ x := by
+  -- something seems wrong here...
   sorry
 
 /-- We can actually get something stronger. Use the last lemma to prove this. -/
@@ -82,7 +82,6 @@ theorem IsChain.subset_isChain {C S : Set α} (hC : IsChain C) (hSC : S ⊆ C) :
   exact hC x y (mem_of_mem_of_subset hx hSC) (mem_of_mem_of_subset hy hSC)
 
 end Chain
-
 section Segment
 
 /-- `IsSegmentOf S C` means that `C` is a chain, `S` is contained in `C`, and something else.
@@ -150,7 +149,8 @@ theorem IsSegmentOf.exists_strictUB_mem_of_ne (h : IsSegmentOf S U) (hne : S ≠
 /- This is a theorem about an arbitrary union of segments. So `Ss` (pronounced 'esses`)
 is a set of sets, each of which is a segment by hypothesis.
 There are different flavours of arbitrary union in lean;
-the one here `⋃₀ Ss` means the union of the sets in `Ss`, where `Ss` is a set of sets.
+the one here `⋃₀ Ss` means the union of the sets in `Ss`, where `Ss` is a set of sets
+(as opposed to a list or a sequence of sets one might take the union of).
 There is no need to actually unfold the definition of `⋃₀`;
 the mathlib lemmas `sUnion_subset_iff` and `mem_sUnion` are enough to interact with it.
 I've left the proof in full here, but make sure you follow it. -/
@@ -170,29 +170,28 @@ theorem IsChain.sUnion_segmentOf {C : Set α} (hC : IsChain C) (Ss : Set (Set α
 end Segment
 
 section Good
-
 /-
 Here we are departing more from the way we tend to write proofs on paper.
 Definitions of chains, bounds, segments are standard enough that separating them from the
-main argument, and having definitions and lemmas about them separately makes sense.
+main proof, and having definitions and lemmas about them separately makes sense.
 
 But here we are going to do the same with the technical notion of a 'Good' chain that appears only
 in the details of the proof in the paper. It generally makes for less chaotic code to write things
 this way - even when an auxiliary lemma will only be used once inside a proof,
-it can be nice to separate out the lemma into its own little package. It increases modularity
-readability, and usually also performance.
+it can be nice to separate out the lemma into its own little package.
+It increases modularity, readability, and usually also performance.
 -/
 
 /-- `GoodWRT b C` means that `C` is a chain, and `S ∪ {b S}` is a segment of `C` for every proper
 segment `S` of `C`.
-It wouldn't be unreasonable to write a couple of API lemmas like `GoodWRT.isChain` here to avoid
+(It wouldn't be unreasonable to write a couple of API lemmas like `GoodWRT.isChain` here to avoid
 having to use this definition directly, but the definition is technical enough that I didn't
-bother here. -/
+bother here. Do so if you'd like though! ) -/
 def GoodWRT (b : Set α → α) (C : Set α) :=
     IsChain C ∧ ∀ S, IsSegmentOf S C → S ≠ C → IsSegmentOf (insert (b S) S) C
 
 /- The statement that the authors call 'Comparability' of good chains. -/
-theorem GoodWRT_comparability {C C' : Set α} {b : Set α → α} (hb : ∀ C, IsChain C → b C ∉ C)
+theorem goodWRT_comparability {C C' : Set α} {b : Set α → α} (hb : ∀ C, IsChain C → b C ∉ C)
     (hC : GoodWRT b C) (hC' : GoodWRT b C') : IsSegmentOf C' C ∨ IsSegmentOf C C' := by
   -- consider the union of all the sets that are segments of both `C` and `C'`.
   let mutualSegs := {S | IsSegmentOf S C ∧ IsSegmentOf S C'}
@@ -228,7 +227,7 @@ theorem GoodWRT_sUnion_chain (b : Set α → α) (hb : ∀ C, IsChain C → b C 
   simp only [mem_sUnion, mem_setOf_eq] at hx hy
   obtain ⟨Sx, hSx, hxSx⟩ := hx
   obtain ⟨Sy, hSy, hySy⟩ := hy
-  obtain (h | h) := GoodWRT_comparability hb hSx hSy
+  obtain (h | h) := goodWRT_comparability hb hSx hSy
   · -- use the fact that `Sx` is a chain.
     sorry
   -- use the fact that `Sy` is a chain.
@@ -300,8 +299,10 @@ end Good
 
 theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), IsMaximal m := by
   unfold IsMaximal
+  -- suppose not!
   by_contra! h_con
 
+  -- Every chain has a *strict* upper bound.
   -- The phrasing here is a little odd, since the existence asserts some choice of `b`
   -- that doesn't matter when `C` isn't a chain. It will be more convenient for applying
   -- choice though, since the function we get will be well-defined for every set rather
@@ -316,8 +317,9 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
 
   -- This line is where you're using the axiom of choice.
   -- Whenever you go from a `∀ _, ∃ _` statement to a function, that's the axiom of choice.
-  -- choice is somewhere in mathlib/lean, but generally the way to invoke is the `choose`
-  -- tactic, which turns an existence statement into the existence of a function.
+  -- choic as a formal theorem statement is of courses somewhere in mathlib/lean,
+  -- but the way to invoke it for things like this is with the `choose` tactic,
+  -- which turns an existence statement into the existence of a function.
   choose b hb using h_strictUB
 
   have hb_not_mem : ∀ C, IsChain C → b C ∉ C := by
@@ -374,6 +376,12 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
   sorry
 
 /- BONUS : the above proof uses `Nonempty α`, which we assumed way at the beginning,
-as an assumption. If it is removed, something will break. What breaks, why, and can it be fixed?
+as an assumption. If it is removed, something will break. What breaks, why, and can it be fixed? -/
 
+
+
+/-
+For the fastidious: try to note the capitalization conventions in all of the above.
+The conventions are a mixture of quite a few different rules;
+See https://leanprover-community.github.io/contribute/style.html .
 -/
