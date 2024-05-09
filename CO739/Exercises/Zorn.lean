@@ -317,9 +317,11 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
 
   -- This line is where you're using the axiom of choice.
   -- Whenever you go from a `∀ _, ∃ _` statement to a function, that's the axiom of choice.
-  -- choic as a formal theorem statement is of courses somewhere in mathlib/lean,
+  -- choice as a formal theorem statement is of course somewhere in mathlib/lean,
   -- but the way to invoke it for things like this is with the `choose` tactic,
   -- which turns an existence statement into the existence of a function.
+  -- This line produces a function `b` and a statement `hb` that talks about `b`.
+  -- Look carefully at what properties they have.
   choose b hb using h_strictUB
 
   have hb_not_mem : ∀ C, IsChain C → b C ∉ C := by
