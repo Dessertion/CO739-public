@@ -1,0 +1,43 @@
+**CO739 : Formalization in Combinatorics**
+
+This is the repository of information and exercises for CO739
+a course taking place in the S24 Term at the University of Waterloo. 
+
+Class takes place in PHY150 from 11:20-2:30 each Friday. 
+I'm Peter Nelson, and am usually found in MC5128. Knock if the door is closed. 
+
+The '/Exercises` folder contains guided examples of proofs for students to fill in. 
+It will be continually updated as the term progresses. The ones marked with * are 
+not yet prepared as actual exercises, so are probably very hard before I write the 
+guided version. However if you want to do all the work for one of those yourself 
+right now, be my guest! 
+
+Here are some links to resources that might be worth looking at to help you learn Lean4. 
+
+* The [Natural Number Game!](https://adam.math.hhu.de/#/g/leanprover-community/nng4) This is the best place to dip your toe.
+    A browser-based 'game' where you prove properties of the natural numbers, essentially from scratch.
+    This will allow you to write code in the language before you start with all the command line stuff. 
+* the [Lean community website](https://leanprover-community.github.io/).
+    Links to instructions for installing lean on your OS are on the left. 
+* [Mathematics in Lean](https://github.com/leanprover-community/mathematics_in_lean) -
+    an interactive textbook that will teach you how to interact with mathlib to prove theorems.
+    Instructions for installing the interactive part are found in the readme. 
+* [Theorem proving in Lean 4](https://leanprover.github.io/theorem_proving_in_lean4/).
+    A non-interactive textbook with some more detailed information about using the language for math.
+* The [Lean community Zulip Chat](https://leanprover.zulipchat.com/). This is a message board where all the questions
+    you have can be answered by the community. People there are always happy to see new faces,
+    know a lot more than me, and will try hard to help with questions you have.
+    Just make sure you ask any specific questions with a MWE (minimal working example) - ask me for details.
+* The [Documentation page for mathlib4](https://leanprover-community.github.io/mathlib4_docs/index.html)
+    I have this as an always-open tab.
+* The [Github page for mathlib4](https://github.com/leanprover-community/mathlib4).
+    You will need to interact with this if/when you contribute to mathlib. 
+* [The Mechanics of Proof](https://hrmacbeth.github.io/math2001/). This is a textbook for undergraduate students
+    that teaches proofs using lean. It was written by Heather Macbeth, a professor at Fordham University. 
+    Unlike this class, its target audience is students that don't already know how proofs work,
+    so much of what it is teaching will already be familiar to you. It is a very well-prepared resource though,
+    and I'm sure many of you will find it useful to have a look.
+* [Functional programming in Lean](https://lean-lang.org/functional_programming_in_lean/). This is an online textbook
+    that teaches you how to use lean as an actual programming language. I know almost nothing about this side of the
+    language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
+* My [Lean Matroids Repo](https://github.com/apnelson1/Matroid). Here be dragons.  
