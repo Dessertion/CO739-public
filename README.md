@@ -1,18 +1,18 @@
 **CO739 : Formalization in Combinatorics**
 
-This is the repository of information and exercises for CO739
-a course taking place in the S24 Term at the University of Waterloo. 
+This is the repository of information and exercises for CO739,
+a course taking place in the Spring 2024 Term at the University of Waterloo. 
 
 Class takes place in PHY150 from 11:30-2:20 each Friday. 
 I'm Peter Nelson, and am usually found in MC5128. Knock if the door is closed. 
 
-The '/Exercises` folder contains guided examples of proofs for students to fill in. 
+The `/Exercises` folder contains guided examples of proofs for students to fill in. 
 It will be continually updated as the term progresses. The ones marked with * are 
 not yet prepared as actual exercises, so are probably very hard before I write the 
 guided version. However if you want to do all the work for one of those yourself 
 right now, be my guest! 
 
-Here are some links to resources that might be worth looking at to help you learn Lean4. 
+**Resources**
 
 * The [Natural Number Game!](https://adam.math.hhu.de/#/g/leanprover-community/nng4) This is the best place to dip your toe.
     A browser-based 'game' where you prove properties of the natural numbers, essentially from scratch.
@@ -24,21 +24,28 @@ Here are some links to resources that might be worth looking at to help you lear
     Instructions for installing the interactive part are found in the readme. 
 * [Theorem proving in Lean 4](https://leanprover.github.io/theorem_proving_in_lean4/).
     A non-interactive textbook with some more detailed information about using the language for math.
+    This is closer to a reference work, but is still written in a readable style. 
 * The [Lean community Zulip Chat](https://leanprover.zulipchat.com/). This is a message board where all the questions
     you have can be answered by the community. People there are always happy to see new faces,
     know a lot more than me, and will try hard to help with questions you have.
-    Just make sure you ask any specific questions with a MWE (minimal working example) - ask me for details.
+    To get high-quality answers to your questions, make sure you ask any specific questions about lean code with a
+    MWE (minimal working example). Ask me for details if you're unsure about what this means.
 * The [Documentation page for mathlib4](https://leanprover-community.github.io/mathlib4_docs/index.html)
     I have this as an always-open tab.
 * The [Github page for mathlib4](https://github.com/leanprover-community/mathlib4).
     You will need to interact with this if/when you contribute to mathlib. 
 * [The Mechanics of Proof](https://hrmacbeth.github.io/math2001/). This is a textbook for undergraduate students
-    that teaches proofs using lean. It was written by Heather Macbeth, a professor at Fordham University. 
+    that teaches proofs using lean, written by Heather Macbeth from Fordham University. 
     Unlike this class, its target audience is students that don't already know how proofs work,
-    so much of what it is teaching will already be familiar to you. It is a very well-prepared resource though,
-    and I'm sure many of you will find it useful to have a look.
+    so much of what it is teaching will already be very familiar to you. It is a very well-prepared resource though;
+      many of you will find it useful to have a look.
 * Martin Dvorak's [Lean Tactic Cheat Sheet](/https://raw.githubusercontent.com/madvorak/lean4-cheatsheet/main/lean-tactics.pdf)
 * [Functional programming in Lean](https://lean-lang.org/functional_programming_in_lean/). This is an online textbook
-    that teaches you how to use lean as an actual programming language. I know almost nothing about this side of the
+    that teaches you how to use Lean4 as an actual programming language. I know almost nothing about this side of the
     language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
 * My [Lean Matroids Repo](https://github.com/apnelson1/Matroid). Here be dragons.  
+
+**Links related to exercises** 
+
+* Incatasciato and Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
+    The self-contained proof, which we formalize in `Exercises/Zorn.lean`, is right at the end. 
