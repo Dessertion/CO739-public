@@ -31,7 +31,8 @@ right now, be my guest!
     you have can be answered by the community. People there are friendly, happy to see new faces,
     know a lot more than me, and will try hard to help with questions you have.
     To get high-quality answers to your questions, make sure you ask any specific questions about lean code with a
-    MWE (minimal working example). Ask me for details if you're unsure about what this means.
+    MWE (minimal working example), meaning something that someone could copy/paste into their own vscode window
+    without errors. (Ask me for details if you're unsure about what this means.)
 * The [documentation page for mathlib4](https://leanprover-community.github.io/mathlib4_docs/index.html).
     Every theorem in mathlib is here, and to a certain extent documented. I have this as an always-open tab.
 * The [Github page for mathlib4](https://github.com/leanprover-community/mathlib4).
