@@ -42,7 +42,7 @@ right now, be my guest!
     Unlike this class, its target audience is students that don't already know how proofs work,
     so much of what it is teaching mathematically will already be very familiar to you.
     It is a very well-prepared resource though; many of you will find it useful to have a look.
-* Martin Dvorak's [Lean Tactic Cheat Sheet](/https://raw.githubusercontent.com/madvorak/lean4-cheatsheet/main/lean-tactics.pdf).
+* Martin Dvorak's [Lean Tactic Cheat Sheet](https://raw.githubusercontent.com/madvorak/lean4-cheatsheet/main/lean-tactics.pdf).
 * [Functional programming in Lean](https://lean-lang.org/functional_programming_in_lean/). This is an online textbook
     that teaches you how to use Lean4 as an actual programming language. I know almost nothing about this side of the
     language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
