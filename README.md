@@ -3,7 +3,7 @@
 This is the repository of information and exercises for CO739
 a course taking place in the S24 Term at the University of Waterloo. 
 
-Class takes place in PHY150 from 11:20-2:30 each Friday. 
+Class takes place in PHY150 from 11:30-2:20 each Friday. 
 I'm Peter Nelson, and am usually found in MC5128. Knock if the door is closed. 
 
 The '/Exercises` folder contains guided examples of proofs for students to fill in. 
@@ -37,6 +37,7 @@ Here are some links to resources that might be worth looking at to help you lear
     Unlike this class, its target audience is students that don't already know how proofs work,
     so much of what it is teaching will already be familiar to you. It is a very well-prepared resource though,
     and I'm sure many of you will find it useful to have a look.
+* Martin Dvorak's [Lean Tactic Cheat Sheet](/https://raw.githubusercontent.com/madvorak/lean4-cheatsheet/main/lean-tactics.pdf)
 * [Functional programming in Lean](https://lean-lang.org/functional_programming_in_lean/). This is an online textbook
     that teaches you how to use lean as an actual programming language. I know almost nothing about this side of the
     language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
