@@ -14,32 +14,34 @@ right now, be my guest!
 
 **Resources**
 
-* The [Natural Number Game!](https://adam.math.hhu.de/#/g/leanprover-community/nng4) This is the best place to dip your toe.
+* The [Natural Number Game!](https://adam.math.hhu.de/#/g/leanprover-community/nng4).
+    The best place to dip your toe.
     A browser-based 'game' where you prove properties of the natural numbers, essentially from scratch.
-    This will allow you to write code in the language before you start with all the command line stuff. 
+    This will allow you to write lean code before you start with all the command line stuff. 
 * the [Lean community website](https://leanprover-community.github.io/).
     Links to instructions for installing lean on your OS are on the left. 
 * [Mathematics in Lean](https://github.com/leanprover-community/mathematics_in_lean) -
     an interactive textbook that will teach you how to interact with mathlib to prove theorems.
     Instructions for installing the interactive part are found in the readme. 
-* [Theorem proving in Lean 4](https://leanprover.github.io/theorem_proving_in_lean4/).
-    A non-interactive textbook with some more detailed information about using the language for math.
+* [Theorem proving in Lean 4](https://leanprover.github.io/theorem_proving_in_lean4/) - 
+    a non-interactive textbook with some more detailed information about using the language for math.
     This is closer to a reference work, but is still written in a readable style. 
-* The [Lean community Zulip Chat](https://leanprover.zulipchat.com/). This is a message board where all the questions
-    you have can be answered by the community. People there are always happy to see new faces,
+* The [Lean community Zulip Chat](https://leanprover.zulipchat.com/).
+    This is a message board where all the questions
+    you have can be answered by the community. People there are friendly, happy to see new faces,
     know a lot more than me, and will try hard to help with questions you have.
     To get high-quality answers to your questions, make sure you ask any specific questions about lean code with a
     MWE (minimal working example). Ask me for details if you're unsure about what this means.
-* The [Documentation page for mathlib4](https://leanprover-community.github.io/mathlib4_docs/index.html)
-    I have this as an always-open tab.
+* The [documentation page for mathlib4](https://leanprover-community.github.io/mathlib4_docs/index.html).
+    Every theorem in mathlib is here, and to a certain extent documented. I have this as an always-open tab.
 * The [Github page for mathlib4](https://github.com/leanprover-community/mathlib4).
     You will need to interact with this if/when you contribute to mathlib. 
-* [The Mechanics of Proof](https://hrmacbeth.github.io/math2001/). This is a textbook for undergraduate students
+* [The Mechanics of Proof](https://hrmacbeth.github.io/math2001/) - a textbook for undergraduate students
     that teaches proofs using lean, written by Heather Macbeth from Fordham University. 
     Unlike this class, its target audience is students that don't already know how proofs work,
-    so much of what it is teaching will already be very familiar to you. It is a very well-prepared resource though;
-      many of you will find it useful to have a look.
-* Martin Dvorak's [Lean Tactic Cheat Sheet](/https://raw.githubusercontent.com/madvorak/lean4-cheatsheet/main/lean-tactics.pdf)
+    so much of what it is teaching mathematically will already be very familiar to you.
+    It is a very well-prepared resource though; many of you will find it useful to have a look.
+* Martin Dvorak's [Lean Tactic Cheat Sheet](/https://raw.githubusercontent.com/madvorak/lean4-cheatsheet/main/lean-tactics.pdf).
 * [Functional programming in Lean](https://lean-lang.org/functional_programming_in_lean/). This is an online textbook
     that teaches you how to use Lean4 as an actual programming language. I know almost nothing about this side of the
     language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
