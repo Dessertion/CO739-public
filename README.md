@@ -47,7 +47,17 @@ right now, be my guest!
     language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
 * My [Lean Matroids Repo](https://github.com/apnelson1/Matroid). Here be dragons.  
 
-**Links related to exercises** 
+**Exercises** 
 
-* Incatasciato and Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
-    The self-contained proof, which we formalize in `Exercises/Zorn.lean`, is right at the end. 
+* [`Zorn.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/Zorn.lean):
+  A formalization of Incatasciato and Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
+    The self-contained proof of the lemma is right at the end.
+  (They also formalized the proof themselves, as described in the paper.
+      But it seems liked a great exercise to start with, so we do it from scratch)
+
+* [`WellOrder.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/WellOrder.lean):
+      '_The Axiom of Choice is obviously true, the well-ordering principle obviously false,
+     and who can tell about Zorn's lemma?_' - Jerry Bona.
+      This exercise formalizes a derivation of 'obviously false' from 'who can tell'.
+      The proof follows a sketch given in an exercise of Tao's 'Analysis 1'.
+      (The sketch is reproduced in the comments in the file, so there is probably no need to refer to the book directly.)
