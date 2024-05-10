@@ -52,9 +52,9 @@ right now, be my guest!
 
 * [`Zorn.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/Zorn.lean):
   A formalization of Incatasciato and Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
-    The self-contained proof of the lemma is right at the end.
-  (They also formalized the proof themselves, as described in the paper.
-      But it seems liked a great exercise to start with, so we do it from scratch)
+    The self-contained proof of the lemma is right at the end of the paper.
+  (If you read the rest of the it, you will see that the authors also formalized the proof themselves.
+      But it seems liked a great exercise for us to start with, so we do it independently from scratch)
 
 * [`WellOrder.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/WellOrder.lean):
       '_The Axiom of Choice is obviously true, the well-ordering principle obviously false,
