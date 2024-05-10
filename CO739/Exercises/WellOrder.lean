@@ -114,6 +114,7 @@ def WOSet.empty (α : Type*) : WOSet α where
 -- By default, `W` and `W'` refer to well-ordered sets.
 variable {W W' : WOSet α}
 
+
 /-- If `h : W.le x y`, then we want to be able to quickly produce the proofs that
 `x ∈ W.S` and `y ∈ W.S`. The following two lemmas let us do this by writing `h.mem_left`
 and `h.mem_right` rather than using `W.supportedOn` with underscores. -/
@@ -185,6 +186,22 @@ theorem WOSet.le_iff_not_lt {W : WOSet α} (hx : x ∈ W.S) (hy : y ∈ W.S) :
     · sorry
     sorry
   apply iff_of_false
+  · sorry
+  sorry
+
+theorem WOSet.lt_iff_not_le {W : WOSet α} (hx : x ∈ W.S) (hy : y ∈ W.S) :
+    W.lt x y ↔ ¬ W.le y x := by
+  rw [le_iff_not_lt hy hx, not_not]
+
+/-- A cute way to prove two `WOSet`s are equal. -/
+theorem WOSet.eq_iff : W = W' ↔ W.S ⊆ W'.S ∧ ∀ x y, W'.le x y → W.le x y := by
+  constructor
+  · rintro rfl
+    simp [Subset.rfl]
+  intro ⟨hss, h⟩
+  -- Since we tagged the definition `WOSet` with `ext`, we can use the `ext` tactic
+  -- to prove two `WOSets` are equal.
+  ext x y
   · sorry
   sorry
 
@@ -295,6 +312,30 @@ theorem WOSet.subset_of_le (h : W ≤ W') : W.S ⊆ W'.S := by
   obtain (rfl | hlt) := h
   · rfl
   exact hlt.subset
+
+
+/-- An alternative way to show that `W ≤ W'`. -/
+theorem WOSet.le_alt (h : ∀ x y, W.le x y → W'.le x y)
+    (h_seg : ∀ x y, W'.le x y → y ∈ W.S → x ∈ W.S) : W ≤ W' := by
+
+  have hss : W.S ⊆ W'.S := by
+    intro x hx
+    exact (h _ _ (W.refl _ hx)).mem_left
+
+  have h_or := eq_empty_or_nonempty (W'.S \ W.S)
+  rw [diff_eq_empty] at h_or
+  obtain (hss' | hne) := h_or
+  · sorry
+    -- In this case, use `WOSet.eq_iff` to show that `W = W'`. Almost all the work is done.
+  -- Now show that `W` is an initial segment of `W'`.
+  right
+  constructor
+  · exact h
+  -- Show that the minimum `x` of `W'.S \ W.S` works.
+  have hmin := W'.exists_min (W'.S \ W.S) (diff_subset _ _) sorry
+  simp only [mem_diff, and_imp] at hmin
+  obtain ⟨x, ⟨hxW', hxW⟩, hx⟩ := hmin
+  sorry
 
 /-- This gives us the fact that `WOSet α` isn't the empty type.
 (If you have removed the `Nonempty α` assumption from our proof of Zorn, you won't need this) -/
