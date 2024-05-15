@@ -36,11 +36,13 @@ trivial lemmas like the next two are common in mathlib.
 The dot in the theorem name means you can use comsspact notation to refer to the results;
 if you have `(h : IsStrictUB S b)`, you can write `h.isUB` to quickly prove `IsUB S b`. -/
 theorem IsStrictUB.isUB (h : IsStrictUB S b) : IsUB S b := by
-  sorry
+  intro x x_in_S
+  exact le_of_lt (h x x_in_S)
 
 /- Again, we use dot notation; if `h : IsStrictUB S b`, then `h.not_mem` proves `b ∉ S`.-/
 theorem IsStrictUB.not_mem (h : IsStrictUB S b) : b ∉ S := by
-  sorry
+  intro b_in_S
+  exact (h b b_in_S).ne rfl
   -- `exact fun hbS ↦ (h b hbS).ne rfl` works as a one-line proof here.
 
 /-- `a : α` is maximal if there are no elements `b : α` with `b < a`-/
@@ -52,7 +54,7 @@ section Chain
 
 /-- `C : Set α` is a chain if any of its two members are comparable under `≤` in one direction or
 another. -/
-def IsChain (C : Set α) : Prop := ∀ x y, x ∈ C → y ∈ C → x ≤ y → y ≤ x
+def IsChain (C : Set α) : Prop := ∀ x y, x ∈ C → y ∈ C → (x ≤ y ∨ y ≤ x)
 
 theorem isChain_empty : IsChain (∅ : Set α) := by
   -- This proof happens to work even with my garbage definition for `IsChain`.
@@ -61,25 +63,49 @@ theorem isChain_empty : IsChain (∅ : Set α) := by
 
 /- A lemma to make `IsChain` a little more palatable to work with. -/
 theorem IsChain.le_or_le_of_mem_of_mem (hC : IsChain C) (hxC : x ∈ C) (hyC : y ∈ C) :
-    x ≤ y ∨ y ≤ x := by
-  -- something seems wrong here...
-  sorry
+    x ≤ y ∨ y ≤ x :=
+    hC x y hxC hyC
 
 /-- We can actually get something stronger. Use the last lemma to prove this. -/
 theorem IsChain.le_or_lt_of_mem_of_mem (hC : IsChain C) (hxC : x ∈ C) (hyC : y ∈ C) :
     x ≤ y ∨ y < x := by
-  sorry
+    have weaker := hC x y hxC hyC
+    have equals := em (x = y)
+    cases equals with
+    | inl eq => left; exact le_of_eq eq
+    | inr neq =>
+    cases weaker with
+    | inl x_less => exact (Or.inl x_less)
+    | inr y_less =>
+      right
+      have neq : ¬ y = x := λ a ↦ neq (id a.symm)
+      exact lt_of_le_of_ne y_less neq
+
 
 theorem IsChain.insert_UB (hC : IsChain C) (hb : IsUB C b) : IsChain (insert b C) := by
   unfold IsChain at hC ⊢
   unfold IsUB at hb
-  sorry
+  intros x y x_mem_ins y_mem_ins
+  cases eq_or_mem_of_mem_insert x_mem_ins with
+  | inl x_eq => {
+    rw [x_eq]; clear x_eq;
+    cases eq_or_mem_of_mem_insert y_mem_ins with
+    | inl y_eq => left; rw [y_eq]
+    | inr y_mem => right; exact (hb y y_mem)
+  }
+  | inr x_mem => {
+    cases eq_or_mem_of_mem_insert y_mem_ins with
+    | inl y_eq => left; rw [y_eq]; exact (hb x x_mem)
+    | inr y_mem => exact hC x y x_mem y_mem
+  }
+
+
 
 -- Can you prove this in one line using a term?
 theorem IsChain.subset_isChain {C S : Set α} (hC : IsChain C) (hSC : S ⊆ C) : IsChain S := by
-  intro x y hx hy
-  unfold IsChain at hC
-  exact hC x y (mem_of_mem_of_subset hx hSC) (mem_of_mem_of_subset hy hSC)
+  -- intro x y hx hy
+  -- unfold IsChain at hC
+  exact λ x y hx hy ↦ (hC x y (mem_of_mem_of_subset hx hSC) (mem_of_mem_of_subset hy hSC))
 
 end Chain
 section Segment
@@ -95,11 +121,11 @@ theorem IsSegmentOf.subset {S C : Set α} (h : IsSegmentOf S C) : S ⊆ C :=
   -- If `h : P ∧ Q` then `h.1` or `h.left` means `P`.
 
 theorem IsSegmentOf.chain_right (h : IsSegmentOf S C) : IsChain C :=
-  sorry
+  h.2.1
   -- This proof should be five characters long.
 
 theorem IsSegmentOf.chain_left (h : IsSegmentOf S C) : IsChain S :=
-  sorry
+  IsChain.subset_isChain h.2.1 h.1
   -- Try to prove this by combining previous lemmas rather than by diving into definitions.
 
 theorem IsSegmentOf.mem_of_mem_of_le {x y : α} (h : IsSegmentOf S C) (hx : x ∈ C) (hy : y ∈ S)
@@ -126,24 +152,32 @@ theorem IsSegmentOf.subset_right (h : IsSegmentOf S C) (hD : IsChain D) (hSD : S
 
 -- even this can be a one-liner.
 theorem IsSegmentOf.trans (h : IsSegmentOf S C) (h' : IsSegmentOf C D) : IsSegmentOf S D := by
-  sorry
+ refine ⟨subset_trans h.subset h'.subset, h'.chain_right, ?_⟩
+ intros x y x_mem_D y_mem_S x_le_y
+ have y_mem_C : y ∈ C := mem_of_subset_of_mem h.subset y_mem_S
+ have x_mem_C : x ∈ C := h'.mem_of_mem_of_le x_mem_D y_mem_C x_le_y
+ exact h.mem_of_mem_of_le x_mem_C y_mem_S x_le_y
+
 
 theorem IsSegmentOf.exists_strictUB_mem_of_ne (h : IsSegmentOf S U) (hne : S ≠ U) :
     ∃ d ∈ U, IsStrictUB S d := by
   -- since `S` is a strict subset of `U`, there is some `d ∈ U \ S`. Any such `d` will work.
-  have h_ssubset : S ⊂ U := by
-    sorry
+  have h_ssubset : S ⊂ U := ssubset_of_subset_of_ne h.subset hne
   obtain ⟨d, hdU, hdS⟩ := exists_of_ssubset h_ssubset
   use d, hdU
 
   intro c hcS
   -- Because `U` is a chain, we either have `c ≤ d` or `d < c`.
   have le_or_lt : d ≤ c ∨ c < d := by
-    sorry
+    have U_isChain := h.chain_right
+    have hcU : c ∈ U := mem_of_mem_of_subset hcS h.subset
+    exact U_isChain.le_or_lt_of_mem_of_mem hdU hcU
+    -- sorry
 
   obtain (hdc | hcd) := le_or_lt
   · -- Use the fact that `S` is a segment of `U` to get a contradiction in this case.
-    sorry
+    have d_mem_S : d ∈ S := h.mem_of_mem_of_le hdU hcS hdc
+    exfalso ; exact hdS d_mem_S
   exact hcd
 
 /- This is a theorem about an arbitrary union of segments. So `Ss` (pronounced 'esses`)
@@ -190,6 +224,8 @@ bother here. Do so if you'd like though! ) -/
 def GoodWRT (b : Set α → α) (C : Set α) :=
     IsChain C ∧ ∀ S, IsSegmentOf S C → S ≠ C → IsSegmentOf (insert (b S) S) C
 
+def GoodWRT.chain {b : Set α → α} {C : Set α} (g : GoodWRT b C) := g.1
+
 /- The statement that the authors call 'Comparability' of good chains. -/
 theorem goodWRT_comparability {C C' : Set α} {b : Set α → α} (hb : ∀ C, IsChain C → b C ∉ C)
     (hC : GoodWRT b C) (hC' : GoodWRT b C') : IsSegmentOf C' C ∨ IsSegmentOf C C' := by
@@ -197,8 +233,14 @@ theorem goodWRT_comparability {C C' : Set α} {b : Set α → α} (hb : ∀ C, I
   let mutualSegs := {S | IsSegmentOf S C ∧ IsSegmentOf S C'}
   let U := ⋃₀ mutualSegs
 
-  have hUC : IsSegmentOf U C := sorry
-  have hUC' : IsSegmentOf U C' := sorry
+  have hUC : IsSegmentOf U C := by
+    refine hC.chain.sUnion_segmentOf mutualSegs ?_
+    intro; rw [mem_setOf, and_imp]; intro need _; exact need
+
+  have hUC' : IsSegmentOf U C' := by
+    refine hC'.chain.sUnion_segmentOf mutualSegs ?_
+    intro; rw [mem_setOf, and_imp]; intro _ need; exact need
+
 
   -- If `U = C` or `U = C'`, there isn't much to prove.
   by_cases hUC_eq : U = C
@@ -210,13 +252,17 @@ theorem goodWRT_comparability {C C' : Set α} {b : Set α → α} (hb : ∀ C, I
   exfalso
 
   -- use `hC` and `hC'` to prove the following.
-  have hCseg : IsSegmentOf (insert (b U) U) C := sorry
-  have hC'seg : IsSegmentOf (insert (b U) U) C' := sorry
+  have hCseg : IsSegmentOf (insert (b U) U) C :=
+    hC.2 U hUC hUC_eq
+  have hC'seg : IsSegmentOf (insert (b U) U) C' :=
+    hC'.2 U hUC' hUC'_eq
 
   apply hb _ hUC.chain_left
   have hbU : insert (b U) U ⊆ U := by
     -- use the definition of `U` and `subset_sUnion_of_mem` to prove this
-    sorry
+    let U' := insert (b U) U
+    have U'_mem_mutualSegs : U' ∈ mutualSegs := ⟨hCseg, hC'seg⟩
+    exact subset_sUnion_of_mem U'_mem_mutualSegs
 
   rw [insert_subset_iff] at hbU
   exact hbU.1
@@ -225,13 +271,16 @@ theorem GoodWRT_sUnion_chain (b : Set α → α) (hb : ∀ C, IsChain C → b C 
     IsChain (⋃₀ {C : Set α | GoodWRT b C}) := by
   intro x y hx hy
   simp only [mem_sUnion, mem_setOf_eq] at hx hy
-  obtain ⟨Sx, hSx, hxSx⟩ := hx
-  obtain ⟨Sy, hSy, hySy⟩ := hy
-  obtain (h | h) := goodWRT_comparability hb hSx hSy
+  obtain ⟨Sx, Sx_good, hxSx⟩ := hx
+  obtain ⟨Sy, Sy_good, hySy⟩ := hy
+  obtain (h | h) := goodWRT_comparability hb Sx_good Sy_good
   · -- use the fact that `Sx` is a chain.
-    sorry
+    have hySx : y ∈ Sx := mem_of_subset_of_mem h.subset hySy
+    exact Sx_good.chain.le_or_le_of_mem_of_mem hxSx hySx
+
   -- use the fact that `Sy` is a chain.
-  sorry
+  have hxSy : x ∈ Sy := mem_of_subset_of_mem h.subset hxSx
+  exact Sy_good.chain.le_or_le_of_mem_of_mem hxSy hySy
 
 /-- If `b` is a function that chooses a strict upper bound for each chain `C`,
 then inserting `b C` to `C` preserves goodness of `C`.
@@ -245,8 +294,9 @@ theorem GoodWRT.insert_ub (b : Set α → α) (hb : ∀ C, IsChain C → IsStric
     apply IsChain.insert_UB h.1
     exact (hb C h.1).isUB
 
-  constructor
-  · exact h_chain
+  -- constructor
+  -- · exact h_chain
+  refine ⟨h_chain, ?_⟩
 
   intro S hSeg hne
 
@@ -256,6 +306,8 @@ theorem GoodWRT.insert_ub (b : Set α → α) (hb : ∀ C, IsChain C → IsStric
   obtain (hSC | hSneC) := eq_or_ne S C
   · rw [hSC]
     exact hSeg.chain_right.isSegmentOf_self
+
+  let C' := insert (b C) C
 
   -- First show that `S ⊆ C`.
   -- Since `S` is contained in `C ∪ {b C}`, this amounts to showing that `b C ∉ S`.
@@ -269,14 +321,19 @@ theorem GoodWRT.insert_ub (b : Set α → α) (hb : ∀ C, IsChain C → IsStric
     refine hSeg.subset.antisymm (insert_subset hbCS ?_)
 
     -- for the other, use `hSeg` and the fact that `b` picks upper bounds.
-    sorry
+    intro c c_mem_C
+    have c_mem_C' : c ∈ C' := mem_insert_of_mem _ c_mem_C
+    apply hSeg.mem_of_mem_of_le c_mem_C' hbCS ((hb C h.chain).isUB c c_mem_C)
 
   have hS := hSeg.subset
   rw [subset_insert_iff_of_not_mem hbCS] at hS
 
   -- Now show that `S` is a segment of `C`.
   have hSC : IsSegmentOf S C := by
-    sorry
+    refine ⟨hS, h.chain, ?_⟩
+    intros c s c_mem_C s_mem_S c_le_s
+    have c_mem_C' : c ∈ C' := mem_insert_of_mem _ c_mem_C
+    apply hSeg.mem_of_mem_of_le c_mem_C' s_mem_S c_le_s
 
   -- Now use the goodness of `S`.
   have hSeg' := h.2 S hSC hSneC
@@ -290,8 +347,12 @@ theorem GoodWRT.insert_ub (b : Set α → α) (hb : ∀ C, IsChain C → IsStric
   -- Split into cases depending on whether `x = b C` or `x ∈ C`
   simp_rw [mem_insert_iff] at hx
   obtain (rfl | hxC) := hx
-  · -- Since `b C ≤ y ∈ S ∪ {b s} ⊆ C`, this contradicts `b C` being a strict UB for `C`.
-    sorry
+  · -- Since `b C ≤ y ∈ S ∪ {b S} ⊆ C`, this contradicts `b C` being a strict UB for `C`.
+    exfalso
+    have bC_isStrictUB := hb C h.chain
+    have y_mem_C : y ∈ C := mem_of_mem_of_subset hy hSeg'.subset
+    have y_lt_bC : y < b C := bC_isStrictUB y y_mem_C
+    exact not_le_of_lt y_lt_bC hxy
 
   exact hSeg'.mem_of_mem_of_le hxC hy hxy
 
@@ -311,7 +372,13 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
     intro C
     by_cases hC : IsChain C
     · -- use `h` and `h_con` to find a strict upper bound.
-      sorry
+      obtain ⟨b, b_isUB⟩ := h C hC
+      obtain ⟨b', b_le_b', b_ne_b'⟩ := h_con b
+      have b_lt_b' := lt_of_le_of_ne b_le_b' b_ne_b'
+      use b'
+      intro _
+      intro x x_mem_C
+      exact lt_of_le_of_lt (b_isUB x x_mem_C) b_lt_b'
     -- There isn't anything to prove if `C` isn't a chain - the simplifier does the work for us.
     simp [hC]
 
@@ -326,7 +393,8 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
 
   have hb_not_mem : ∀ C, IsChain C → b C ∉ C := by
     -- use `IsStrictUB.not_mem` and `hb`.
-    sorry
+    intro C C_isChain bC_mem_C
+    exact (hb C C_isChain).not_mem bC_mem_C
 
   -- define `U` as in the paper proof.
   let U := ⋃₀ {C : Set α | GoodWRT b C}
@@ -336,7 +404,27 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
 
   have forall_good_segment : ∀ D, GoodWRT b D → IsSegmentOf D U := by
     -- Use comparability. This is one of the harder `sorry`s.
-    sorry
+    intro D D_good
+    -- D ⊆ U, U is chain, mem_of_mem_of_le
+    refine ⟨?_,hU_chain,?_⟩
+    -- D ⊆ U
+    · exact subset_sUnion_of_subset {C | GoodWRT b C} D (fun _ a ↦ a) D_good
+    -- mem_of_mem_of_le
+    intro x y x_mem_U y_mem_D x_le_y
+    -- the paper proof says, "there exists a C such that [x] ∈ C for some good C"
+
+    have is_x : ∃ z ∈ U, Eq x z := ⟨x, x_mem_U, rfl⟩
+    rw [exists_sUnion] at is_x
+    obtain ⟨C, hC, x', x_mem_C, x_eq_x'⟩ := is_x
+    subst x_eq_x'
+    rw [mem_setOf] at hC; rename GoodWRT b C => C_good
+    -- now we have GoodWRT b C, GoodWRT b D
+    -- and we can invoke comparability
+    cases goodWRT_comparability hb_not_mem C_good D_good with
+    | inl D_isSegmentOf_C =>
+      exact D_isSegmentOf_C.mem_of_mem_of_le x_mem_C y_mem_D x_le_y
+    | inr C_isSegmentOf_D =>
+      exact mem_of_subset_of_mem C_isSegmentOf_D.subset x_mem_C
 
   have hU_good : GoodWRT b U := by
     unfold GoodWRT
@@ -352,17 +440,26 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
     have hDU := forall_good_segment D hD
 
     have hSD : S ⊆ D := by
-      sorry
+      intro s s_mem_S
+      have s_mem_U : s ∈ U :=
+        mem_of_subset_of_mem hS.subset s_mem_S
+      have s_le_d : s ≤ d := le_of_lt (hSd _ s_mem_S)
+      exact hDU.mem_of_mem_of_le s_mem_U hdD s_le_d
 
-    have hSD_seg : IsSegmentOf S D :=
-      sorry
+    have hSD_seg : IsSegmentOf S D := by
+      refine ⟨hSD, hD.chain, ?_⟩
+      intro x y x_mem_D y_mem_S x_le_y
+      have x_mem_U : x ∈ U :=
+        mem_of_subset_of_mem hDU.subset x_mem_D
+      exact hS.mem_of_mem_of_le x_mem_U y_mem_S x_le_y
+
 
     have hSneD : S ≠ D := by
       intro h_eq
       subst h_eq
       -- the above two lines can be replaced by `rintro rfl`.
       -- use `StrictUB.not_mem`.
-      sorry
+      exact hSd.not_mem hdD
 
     have hbSD := hD.2 S hSD_seg hSneD
     exact hbSD.trans hDU
@@ -372,10 +469,14 @@ theorem zorn (h : ∀ C, IsChain C → ∃ (b : α), IsUB C b) : ∃ (m :α ), I
 
   -- But this means that `U ∪ {b U}` is a subset of `U`, ...
   have h_ins : insert (b U) U ⊆ U := by
-    sorry
+    apply subset_sUnion_of_mem
+    rw [mem_setOf]
+    exact hU_ins_good
 
   -- ... which contradicts `b U ∉ U`.
-  sorry
+  have bU_mem_U : b U ∈ U :=
+    mem_of_mem_of_subset (mem_insert (b U) U) h_ins
+  exact hb_not_mem U hU_chain bU_mem_U
 
 /- BONUS : the above proof uses `Nonempty α`, which we assumed way at the beginning,
 as an assumption. If it is removed, something will break. What breaks, why, and can it be fixed? -/
