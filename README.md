@@ -51,7 +51,7 @@ right now, be my guest!
 **Exercises** 
 
 * [`Zorn.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/Zorn.lean):
-  A formalization of Incatasciato and Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
+  A formalization of Incatasciato and Sánchez Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
     The self-contained proof of the lemma is right at the end of the paper.
   (If you read the rest of the it, you will see that the authors also formalized the proof themselves.
       But it seems liked a great exercise for us to start with, so we do it independently from scratch)
