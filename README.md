@@ -7,7 +7,7 @@ Class takes place in PHY150 from 11:30-2:20 each Friday.
 I'm Peter Nelson, and am usually found in MC5128. Knock if the door is closed. 
 
 The `/Exercises` folder contains guided examples of proofs for students to fill in. 
-It will be continually updated as the term progresses. The ones marked with * are 
+It will be continually updated as the term progresses. The ones preceded with _ are 
 not yet prepared as actual exercises, so are probably very hard before I write the 
 guided version. However if you want to do all the work for one of those yourself 
 right now, be my guest! 
