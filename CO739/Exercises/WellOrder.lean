@@ -864,8 +864,14 @@ theorem unionChain_isUB (Ws : Set (WOSet α)) (hWs : IsChain Ws) :
   · intro y lt'_y_x
     use W'
   intro y V VWs Vlt_y_x
-  obtain (h|h) := hWs.le_or_lt_of_mem_of_mem VWs hW
-  ·
+  obtain (h|lt_W'_V) := hWs.le_or_lt_of_mem_of_mem VWs hW'
+  · obtain (rfl|h) := eq_or_lt_of_le h
+    · assumption
+    rw [WOSet.lt_iff_initialSegment] at h
+    exact h.lt_of_lt Vlt_y_x
+
+  rw [WOSet.lt_iff_initialSegment] at lt_W'_V
+  exact (lt_W'_V.lt_iff_lt hx).2 Vlt_y_x
 
 
 end Chain
@@ -881,15 +887,12 @@ We have done all the hard work already.
 -/
 
 theorem exists_WOSet_on_univ (α : Type*) : ∃ (wo : WOSet α), wo.S = univ := by
-  -- we have to show there is a maximal well-ordered set. To avoid this being an indented subgoal,
-  -- we use the `suffices` tactic.
-  suffices hmax : ∃ (W : WOSet α), IsMaximal W by
-    -- what do we already know about maximal `WOSet`s?
-    sorry
-
-  -- I know how to prove there is a maximal set!
-  apply zorn
-  sorry
+  have zorn_hyp : (C : Set (WOSet α)) → IsChain C → ∃ b, IsUB C b := by
+    intros C C_isChain
+    use unionChain C C_isChain, unionChain_isUB C C_isChain
+  obtain ⟨m, hm⟩ := zorn zorn_hyp
+  use m
+  apply eq_univ_of_maximal; assumption
 
 end WOSet_univ
 
@@ -916,8 +919,11 @@ noncomputable def WOSet.toWellOrder (W : WOSet α) (hW : W.S = univ) :
   le := W.le
   refl x := W.refl x (by simp [hW])
   antisymm := W.antisymm
-  trans := sorry
-  exists_min := sorry
+  trans := W.trans
+  exists_min := by
+    intros S
+    have hyp : S ⊆ W.S := by simp [hW]
+    exact W.exists_min S hyp
 
 /-- This is a more palatable type-theoretic statement of the well-ordering principle.
 Every type has a well-order.-/
