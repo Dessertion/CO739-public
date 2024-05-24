@@ -62,3 +62,7 @@ right now, be my guest!
       This exercise formalizes a derivation of 'obviously false' from 'who can tell'.
       The proof follows a sketch given in an exercise of Tao's 'Analysis 1'.
       (The sketch is reproduced in the comments in the file, so there is probably no need to refer to the book directly.)
+
+* [`SquareSum.lean](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/SquareSum.lean)
+    A formalization of Zagier's 'one-sentence' [proof](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.2307/2323918/fulltext.pdf) that every prime `p ≡ 1 (mod 4)` is the sum of two squares; 
+    The formalization is more than one sentence. 
