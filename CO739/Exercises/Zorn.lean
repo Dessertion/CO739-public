@@ -5,9 +5,10 @@
   It states that in a partially ordered set in which every chain is bounded above, there
   is a maximal element.
 
-  For this first exercise, we formalize a proof of Zorn's lemma due to Incatasciato and Terraf,
-  found in the last section of `https://arxiv.org/pdf/2404.11638`. They actually have their own
-  lean4 formalization linked in their paper. I've set this up a bit differently from theirs, though.
+  For this first exercise, we formalize a proof of Zorn's lemma due to Incatasciato and
+  Sánchez Terraf, found in the last section of `https://arxiv.org/pdf/2404.11638`.
+  They actually have their own lean4 formalization linked in their paper.
+  I've set this up a bit differently from theirs, though.
 
   For the purposes of learning, we do this proof from (closer to) first principles,
   not using existing mathlib API for `Chain` or bounds. For the same reason, the way things
@@ -45,7 +46,7 @@ theorem IsStrictUB.not_mem (h : IsStrictUB S b) : b ∉ S := by
   exact (h b b_in_S).ne rfl
   -- `exact fun hbS ↦ (h b hbS).ne rfl` works as a one-line proof here.
 
-/-- `a : α` is maximal if there are no elements `b : α` with `b < a`-/
+/-- `a : α` is maximal if there are no elements `b : α` with `a < b`-/
 def IsMaximal (a : α) := ∀ b, a ≤ b → a = b
 
 end Bounds

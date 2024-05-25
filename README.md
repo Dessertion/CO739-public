@@ -7,7 +7,7 @@ Class takes place in PHY150 from 11:30-2:20 each Friday.
 I'm Peter Nelson, and am usually found in MC5128. Knock if the door is closed. 
 
 The `/Exercises` folder contains guided examples of proofs for students to fill in. 
-It will be continually updated as the term progresses. The ones marked with * are 
+It will be continually updated as the term progresses. The ones preceded with _ are 
 not yet prepared as actual exercises, so are probably very hard before I write the 
 guided version. However if you want to do all the work for one of those yourself 
 right now, be my guest! 
@@ -51,7 +51,7 @@ right now, be my guest!
 **Exercises** 
 
 * [`Zorn.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/Zorn.lean):
-  A formalization of Incatasciato and Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
+  A formalization of Incatasciato and Sánchez Terraf's [new proof of Zorn's lemma](https://arxiv.org/pdf/2404.11638) .
     The self-contained proof of the lemma is right at the end of the paper.
   (If you read the rest of the it, you will see that the authors also formalized the proof themselves.
       But it seems liked a great exercise for us to start with, so we do it independently from scratch)
@@ -62,3 +62,7 @@ right now, be my guest!
       This exercise formalizes a derivation of 'obviously false' from 'who can tell'.
       The proof follows a sketch given in an exercise of Tao's 'Analysis 1'.
       (The sketch is reproduced in the comments in the file, so there is probably no need to refer to the book directly.)
+
+* [`SquareSum.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/SquareSum.lean):
+    A formalization of Zagier's 'one-sentence' [proof](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.2307/2323918/fulltext.pdf) that every prime `p ≡ 1 (mod 4)` is the sum of two squares; 
+    The formalization is more than one sentence. 
