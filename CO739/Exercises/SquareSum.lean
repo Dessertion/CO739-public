@@ -76,7 +76,156 @@ open Classical in
 lemma setOf_not_fixedPoint_even [Fintype α] (f : α → α) (hf : IsInvolution f) :
     Even {x | f x ≠ x}.ncard := by
   -- don't worry about this for now.
-  sorry
+
+  -- our method of attack:
+  -- S := { x | f x ≠ x }
+  -- get maximal subset of U of S for which f U ∩ U = ∅
+  -- then, all x in S either in f U or U,
+  -- and |f U| = |U|
+  -- then |S| = |f U| + |U| = 2 |U|, therefore |S| even
+
+  let S := { x | f x ≠ x }
+  -- take care of case where S = ∅
+  
+  obtain (S_empty | S_nonempty) := em' S.Nonempty
+  · rw [Set.not_nonempty_iff_eq_empty] at S_empty
+    change Even S.ncard
+    simp only [S_empty, Set.ncard_empty]; tauto
+
+  let Ss := { U | U ⊆ S ∧ (∀ x, x ∈ U → x ∉ f '' U ) ∧ (∀ x, x ∈ f '' U → x ∉ U) }
+
+  have Ss_nonempty : Ss.Nonempty := by
+    obtain ⟨x, xS⟩ := S_nonempty
+    use {x}
+    simp only [Ss, Set.mem_setOf, Set.mem_singleton_iff, Set.singleton_subset_iff, Set.image_singleton]
+    constructor
+    · assumption
+    constructor
+    · rintro x rfl bad
+      apply Membership.mem.out at xS
+      tauto
+    rintro x rfl
+    exact xS.out
+
+  have Ss_finite : Ss.Finite := Set.toFinite Ss
+
+  let F (x : Set α) := x.image f
+
+  have hyp_maximal_F := Set.Finite.exists_maximal_wrt F Ss Ss_finite Ss_nonempty
+  obtain ⟨U, USs, U_isMaximal⟩ := hyp_maximal_F
+  rw [Set.mem_setOf] at USs
+  obtain ⟨U_sub_S, mem_U_imp_not_mem_fU, mem_fU_imp_not_mem_U⟩ := USs
+
+  have f_injective : Function.Injective f := Function.LeftInverse.injective hf
+
+  have not_mem_U_imp_mem_fU : ∀ x ∈ S, x ∉ U → x ∈ f '' U := by
+    intro x xS not_xU
+    by_contra not_xfU
+
+    let U' := insert x U
+    have fU_le_fU' : f '' U ≤ f '' U' := by
+      apply Set.image_subset; tauto
+
+    have U'_mem_Ss : U' ∈ Ss := by
+      simp only [Ss, U', Set.mem_setOf]
+      constructor
+      · intro y yU'
+        obtain (rfl|yU) := yU'
+        · assumption
+        exact U_sub_S yU
+      constructor
+      · intro y yU' yfU'
+        obtain (rfl|yU) := yU'
+        · obtain ⟨z, zU', heq⟩ := yfU'
+          obtain (rfl|zU) := zU'
+          · exact xS.out heq
+          apply not_xfU
+          use z,zU,heq
+
+        have not_yfU := mem_U_imp_not_mem_fU _ yU
+        obtain ⟨z, zU', heq⟩ := yfU'
+        obtain (rfl|zU) := zU'
+        · apply not_xfU
+          use y, yU
+          apply congr_arg f at heq; rw [hf] at heq
+          tauto
+
+        apply not_yfU
+        rw [Set.mem_image]
+        use z
+      -- copypaste of the argument just now
+      intro y yfU' yU'
+      obtain (rfl|yU) := yU'
+      · obtain ⟨z, zU', heq⟩ := yfU'
+        obtain (rfl|zU) := zU'
+        · exact xS.out heq
+        apply not_xfU
+        use z,zU,heq
+
+      have not_yfU := mem_U_imp_not_mem_fU _ yU
+      obtain ⟨z, zU', heq⟩ := yfU'
+      obtain (rfl|zU) := zU'
+      · apply not_xfU
+        use y, yU
+        apply congr_arg f at heq; rw [hf] at heq
+        tauto
+
+      apply not_yfU
+      rw [Set.mem_image]
+      use z
+
+
+    specialize U_isMaximal U' U'_mem_Ss fU_le_fU'
+    simp only [F] at U_isMaximal
+
+    have not_fxfU : f x ∉ f '' U := by
+      intro fxfU
+      obtain ⟨y, yU, heq⟩ := fxfU
+      rw [f_injective.eq_iff] at heq
+      rw [heq] at yU
+      exact not_xU yU
+
+    have fxfU' : f x ∈ f '' U' := by
+      rw [f_injective.mem_set_image]; tauto
+
+    rw [U_isMaximal] at not_fxfU
+    exact not_fxfU fxfU'
+
+  have one_or_other : ∀ x ∈ S, x ∈ f '' U ∨ x ∈ U := by
+    intro x xS
+    obtain (h|h) := U.decidableMemOfFintype x
+    · left; exact not_mem_U_imp_mem_fU x xS h
+    right; exact h
+
+  have equal_card : (f '' U).ncard = U.ncard := Set.ncard_image_of_injective U f_injective
+
+  have fU_U_disjoint : (f '' U) ∩ U = ∅ := by
+    by_contra hyp
+    simp only [←Set.nonempty_iff_ne_empty] at hyp
+    obtain ⟨x, xfU, xU⟩ := hyp
+    exact mem_U_imp_not_mem_fU _ xU xfU
+
+  have S_eq : S = f '' U ∪ U := by
+    apply Set.eq_of_subset_of_subset
+    · intro x xS
+      simp only [Set.mem_union]
+      exact one_or_other x xS
+    intro x x_mem
+    obtain (xfU|xU) := x_mem
+    · have not_xU := mem_fU_imp_not_mem_U _ xfU
+      obtain ⟨y, yU, heq⟩ := xfU
+      apply congr_arg f at heq
+      rw [hf] at heq
+      subst heq
+      intro heq
+      rw [heq] at yU
+      exact not_xU yU
+    exact U_sub_S xU
+
+  change Even (S.ncard + 0)
+  rw [S_eq, ←Set.ncard_empty, ←fU_U_disjoint]
+  rw [Set.ncard_union_add_ncard_inter, equal_card]
+  simp only [even_add_self]
 
 lemma even_iff_ncard_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f) :
     Even {x | f x = x}.ncard ↔ Even (Nat.card α) := by
