@@ -73,7 +73,7 @@ variable {α : Type*}
 def IsInvolution (f : α → α) := ∀ a, f (f a) = a
 
 open Classical in
-lemma setOf_not_fixedPoint_even [Fintype α] (f : α → α) (hf : IsInvolution f) :
+lemma setOf_not_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f) :
     Even {x | f x ≠ x}.ncard := by
   -- don't worry about this for now.
 
@@ -193,7 +193,7 @@ lemma setOf_not_fixedPoint_even [Fintype α] (f : α → α) (hf : IsInvolution 
 
   have one_or_other : ∀ x ∈ S, x ∈ f '' U ∨ x ∈ U := by
     intro x xS
-    obtain (h|h) := U.decidableMemOfFintype x
+    obtain (h|h) := em' (x ∈ U)
     · left; exact not_mem_U_imp_mem_fU x xS h
     right; exact h
 
