@@ -229,7 +229,32 @@ lemma setOf_not_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f
 
 lemma even_iff_ncard_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f) :
     Even {x | f x = x}.ncard ↔ Even (Nat.card α) := by
-  sorry
+  let FPs := {x | f x = x}
+  let NFPs := {x | f x ≠ x}
+  have NFPs_eq_FPs_compl : NFPs = FPsᶜ := by
+    apply Set.eq_of_subset_of_subset
+      <;> (intro x hx ;
+            simp only [FPs, NFPs, Set.mem_compl_iff, Set.mem_setOf_eq] at hx;
+            tauto)
+  have not_fixedPoint_even : Even NFPs.ncard := setOf_not_fixedPoint_even f hf
+  rw [NFPs_eq_FPs_compl] at not_fixedPoint_even
+  refine ⟨?fwd, ?bwd⟩
+  case fwd =>
+    intro fixedPoint_even
+    change Even FPs.ncard at fixedPoint_even
+
+    rw [←Set.ncard_add_ncard_compl FPs]
+    exact Even.add fixedPoint_even not_fixedPoint_even
+  case bwd =>
+    intro α_even
+    change Even FPs.ncard
+    have hyp : FPs.ncard = FPs.ncard + FPsᶜ.ncard - FPsᶜ.ncard := Nat.eq_sub_of_add_eq rfl
+    have hle : FPsᶜ.ncard ≤ Nat.card α := by
+      rw [←Set.ncard_univ α]
+      exact Set.ncard_le_ncard (Set.subset_univ FPsᶜ) Set.finite_univ
+    rw [←Set.ncard_add_ncard_compl FPs] at α_even hle
+    rw [hyp, Nat.even_sub hle]
+    exact ⟨fun _ ↦ not_fixedPoint_even, fun _ ↦ α_even⟩
 
 end invo
 
