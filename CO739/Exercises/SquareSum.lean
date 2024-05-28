@@ -309,21 +309,31 @@ def TypeTwo (t : Triple p) := t.y - t.z < t.x ∧ t.x < 2 * t.y
 
 def TypeThree (t : Triple p) := 2 * t.y ≤ t.x
 
-lemma typeThree_of_not_typeOne_typeTwo (t : Triple p) (h1 : ¬ TypeOne t) (h2 : ¬ TypeTwo t) :
+lemma typeThree_of_not_typeOne_typeTwo (t : Triple p) (hnt1 : ¬ TypeOne t) (hnt2 : ¬ TypeTwo t) :
     TypeThree t := by
-  rw [TypeOne, not_le] at h1
-  rw [TypeTwo, not_and, not_lt] at h2
+  rw [TypeOne, not_le] at hnt1
+  rw [TypeTwo, not_and, not_lt] at hnt2
   unfold TypeThree
-  exact h2 h1
+  exact hnt2 hnt1
 
-lemma TypeTwo.not_typeOne {t : Triple p} (ht : TypeTwo t) : ¬ TypeOne t :=
-  sorry
+lemma TypeTwo.not_typeOne {t : Triple p} (ht2 : TypeTwo t) : ¬ TypeOne t := by
+  intro ht1
+  exact (ht1.trans_lt ht2.1).ne rfl
 
-lemma TypeThree.not_typeTwo {t : Triple p} (ht : TypeThree t) : ¬ TypeTwo t :=
-  sorry
+lemma TypeThree.not_typeTwo {t : Triple p} (ht3 : TypeThree t) : ¬ TypeTwo t := by
+  intro ht2
+  exact (ht2.2.trans_le ht3).ne rfl
 
-lemma TypeThree.not_typeOne {t : Triple p} (ht : TypeThree t) (hp : p.Prime) : ¬ TypeOne t := by
-  sorry
+lemma TypeThree.not_typeOne {t : Triple p} (ht3 : TypeThree t) (hp : p.Prime) : ¬ TypeOne t := by
+  intro ht1
+  simp only [TypeOne, TypeThree] at ht1 ht3
+  have hlt : t.y - t.z < 2 * t.y := by
+    apply lt_of_sub_pos
+    rw [sub_eq_neg_add, neg_sub', sub_neg_eq_add]
+    rw [add_comm, ←add_assoc, two_mul]
+    simp only [add_neg_cancel_right]
+    apply lt_add_of_pos_of_lt (t.ypos hp) (t.zpos hp)
+  exact ((ht1.trans_lt hlt).trans_le ht3).ne rfl
 
 @[simps] def A1 (t : Triple p) (ht : TypeOne t) : Triple p where
   x := t.x + 2 * t.z
