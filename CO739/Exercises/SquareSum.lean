@@ -133,8 +133,7 @@ lemma setOf_not_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f
         obtain (rfl|yU) := yU'
         · assumption
         exact U_sub_S yU
-      constructor
-      · intro y yU' yfU'
+      have solver (y : α) (yU' : y ∈ U') (yfU' : y ∈ f '' U') : False := by
         obtain (rfl|yU) := yU'
         · obtain ⟨z, zU', heq⟩ := yfU'
           obtain (rfl|zU) := zU'
@@ -153,27 +152,11 @@ lemma setOf_not_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f
         apply not_yfU
         rw [Set.mem_image]
         use z
-      -- copypaste of the argument just now
+      constructor
+      · intro y yU' yfU'
+        exact solver y yU' yfU'
       intro y yfU' yU'
-      obtain (rfl|yU) := yU'
-      · obtain ⟨z, zU', heq⟩ := yfU'
-        obtain (rfl|zU) := zU'
-        · exact xS.out heq
-        apply not_xfU
-        use z,zU,heq
-
-      have not_yfU := mem_U_imp_not_mem_fU _ yU
-      obtain ⟨z, zU', heq⟩ := yfU'
-      obtain (rfl|zU) := zU'
-      · apply not_xfU
-        use y, yU
-        apply congr_arg f at heq; rw [hf] at heq
-        tauto
-
-      apply not_yfU
-      rw [Set.mem_image]
-      use z
-
+      exact solver y yU' yfU'
 
     specialize U_isMaximal U' U'_mem_Ss fU_le_fU'
     simp only [F] at U_isMaximal
