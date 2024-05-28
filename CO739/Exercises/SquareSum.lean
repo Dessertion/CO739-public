@@ -268,26 +268,35 @@ def Triple.xpos (t : Triple p) (hp : p.Prime) : 0 < t.x := by
   exact Int.four_mul_not_prime _ _ hmul hp
 
 def Triple.ypos (t : Triple p) (hp : p.Prime) : 0 < t.y := by
-  sorry
+  apply t.hy.lt_of_ne
+  intro h0
+  have hmul := t.h_eq
+  simp only [← h0, mul_zero, zero_mul, add_zero] at hmul
+  exact Int.square_not_prime t.x p hmul hp
 
 def Triple.zpos (t : Triple p) (hp : p.Prime) : 0 < t.z := by
-  sorry
+  apply t.hz.lt_of_ne
+  intro h0
+  have hmul := t.h_eq
+  simp only [← h0, mul_zero, zero_mul, add_zero] at hmul
+  exact Int.square_not_prime t.x p hmul hp
 
 /-- Define the obvious involution which swaps the values of `y` and `z`. -/
 def flipInv (p : ℕ) (t : Triple p) : Triple p where
-  x := sorry
-  hx := sorry
-  y := sorry
-  hy := sorry
-  z := sorry
-  hz := sorry
+  x := t.x
+  hx := t.hx
+  y := t.z
+  hy := t.hz
+  z := t.y
+  hz := t.hy
   h_eq := by
     simp_rw [← t.h_eq]
-    sorry
+    conv in 4 * t.z * t.y => rw [mul_assoc]; right; rw [mul_comm]
+    conv in 4 * (t.y * t.z) => rw [←mul_assoc]
 
 /-- Show it is an involution. -/
 theorem flipInv_involution (p : ℕ) : IsInvolution (flipInv p) := by
-  sorry
+  intro t; rfl
 
 /-
 Before defining Zagier's weird involution, we define predicates corresponding to the case split.
