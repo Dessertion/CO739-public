@@ -374,8 +374,8 @@ lemma A3_typeOne {t : Triple p} (ht : TypeThree t) : TypeOne (A3 t ht) := by
   sorry
 
 /-- The actual definition of `otherInv`. Its value at `t` is `A_i t`, where `t` has type `i`. -/
-open Classical in
 noncomputable def otherInv (p : ℕ) (t : Triple p) : Triple p :=
+  open Classical in
   if h1 : TypeOne t then A1 t h1
   else if h2 : TypeTwo t then A2 t h2
   else A3 t (typeThree_of_not_typeOne_typeTwo t h1 h2)
