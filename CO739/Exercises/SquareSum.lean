@@ -335,43 +335,51 @@ lemma TypeThree.not_typeOne {t : Triple p} (ht3 : TypeThree t) (hp : p.Prime) : 
     apply lt_add_of_pos_of_lt (t.ypos hp) (t.zpos hp)
   exact ((ht1.trans_lt hlt).trans_le ht3).ne rfl
 
-@[simps] def A1 (t : Triple p) (ht : TypeOne t) : Triple p where
+@[simps] def A1 (t : Triple p) (ht1 : TypeOne t) : Triple p where
   x := t.x + 2 * t.z
   hx := by linarith [t.hx, t.hz]
   y := t.z
   hy := t.hz
   z := t.y - t.x - t.z
-  hz := by unfold TypeOne at ht; linarith
+  hz := by unfold TypeOne at ht1; linarith
   h_eq := by simp_rw [← t.h_eq]; ring
 
-lemma A1_typeThree {t : Triple p} (ht : TypeOne t) : TypeThree (A1 t ht) := by
+lemma A1_typeThree {t : Triple p} (ht1 : TypeOne t) : TypeThree (A1 t ht1) := by
   unfold TypeThree
-  unfold TypeOne at ht
+  unfold TypeOne at ht1
   simp [A1, t.hx]
 
-@[simps] def A2 (t : Triple p) (ht : TypeTwo t) : Triple p where
-  x := sorry
-  hx := by sorry
-  y := sorry
-  hy := by sorry
-  z := sorry
-  hz := sorry
-  h_eq := sorry
+@[simps] def A2 (t : Triple p) (ht2 : TypeTwo t) : Triple p where
+  x := 2 * t.y - t.x
+  hx := by linarith [t.hx, t.hy, ht2.2]
+  y := t.y
+  hy := t.hy
+  z := t.x - t.y + t.z
+  hz := by linarith [ht2.1]
+  h_eq := by simp_rw [← t.h_eq]; ring
 
-lemma A2_typeTwo (hp : p.Prime) {t : Triple p} (ht : TypeTwo t) : TypeTwo (A2 t ht) := by
-  sorry
+lemma A2_typeTwo (hp : p.Prime) {t : Triple p} (ht2 : TypeTwo t) : TypeTwo (A2 t ht2) := by
+  simp only [TypeTwo] at ht2 ⊢
+  simp
+  refine ⟨?_, Triple.xpos t hp⟩
+  ring_nf
+  linarith [Triple.zpos t hp]
 
-@[simps] def A3 (t : Triple p) (ht : TypeThree t) : Triple p where
-  x := sorry
-  hx := sorry
-  y := sorry
-  hy := sorry
-  z := sorry
-  hz := sorry
-  h_eq := sorry
+@[simps] def A3 (t : Triple p) (ht3 : TypeThree t) : Triple p where
+  x := t.x - 2 * t.y
+  hx := by unfold TypeThree at ht3; linarith [ht3]
+  y := t.x - t.y + t.z
+  hy := by
+    unfold TypeThree at ht3
+    linarith [ht3, t.hx, t.hz]
+  z := t.y
+  hz := t.hy
+  h_eq := by simp_rw [← t.h_eq]; ring
 
-lemma A3_typeOne {t : Triple p} (ht : TypeThree t) : TypeOne (A3 t ht) := by
-  sorry
+lemma A3_typeOne {t : Triple p} (ht3 : TypeThree t) : TypeOne (A3 t ht3) := by
+  simp only [TypeOne, TypeThree, A3] at ht3 ⊢
+  ring_nf
+  linarith [t.hz]
 
 /-- The actual definition of `otherInv`. Its value at `t` is `A_i t`, where `t` has type `i`. -/
 noncomputable def otherInv (p : ℕ) (t : Triple p) : Triple p :=
