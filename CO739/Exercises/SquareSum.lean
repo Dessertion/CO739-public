@@ -210,15 +210,22 @@ lemma setOf_not_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f
   rw [Set.ncard_union_add_ncard_inter, equal_card]
   simp only [even_add_self]
 
+lemma not_fixedPoint_eq_fixedPoint_compl (f : α → α) : {x | f x ≠ x} = {x | f x = x}ᶜ := by
+  apply Set.eq_of_subset_of_subset
+  <;> (intro x hx ;
+        simp only [Set.mem_compl_iff, Set.mem_setOf_eq] at hx;
+        tauto)
+
+lemma ncard_fixedPoint_add_ncard_not_fixedPoint_eq
+  [Finite α] (f : α → α) : {x | f x = x}.ncard + {x | f x ≠ x}.ncard = Nat.card α := by
+  rw [not_fixedPoint_eq_fixedPoint_compl f]
+  rw [Set.ncard_add_ncard_compl]
+
 lemma even_iff_ncard_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolution f) :
     Even {x | f x = x}.ncard ↔ Even (Nat.card α) := by
   let FPs := {x | f x = x}
   let NFPs := {x | f x ≠ x}
-  have NFPs_eq_FPs_compl : NFPs = FPsᶜ := by
-    apply Set.eq_of_subset_of_subset
-      <;> (intro x hx ;
-            simp only [FPs, NFPs, Set.mem_compl_iff, Set.mem_setOf_eq] at hx;
-            tauto)
+  have NFPs_eq_FPs_compl : NFPs = FPsᶜ := not_fixedPoint_eq_fixedPoint_compl f
   have not_fixedPoint_even : Even NFPs.ncard := setOf_not_fixedPoint_even f hf
   rw [NFPs_eq_FPs_compl] at not_fixedPoint_even
   refine ⟨?fwd, ?bwd⟩
@@ -239,6 +246,30 @@ lemma even_iff_ncard_fixedPoint_even [Finite α] (f : α → α) (hf : IsInvolut
     rw [hyp, Nat.even_sub hle]
     exact ⟨fun _ ↦ not_fixedPoint_even, fun _ ↦ α_even⟩
 
+lemma odd_iff_ncard_fixedPoint_odd [Finite α] (f : α → α) (hf : IsInvolution f) :
+    Odd {x | f x = x}.ncard ↔ Odd (Nat.card α) := by
+  let FPs := {x | f x = x}
+  let NFPs := {x | f x ≠ x}
+  have NFPs_eq_FPs_compl : NFPs = FPsᶜ := not_fixedPoint_eq_fixedPoint_compl f
+  have not_fixedPoint_even : Even NFPs.ncard := setOf_not_fixedPoint_even f hf
+  rw [NFPs_eq_FPs_compl] at not_fixedPoint_even
+  refine ⟨?fwd, ?bwd⟩
+  case fwd =>
+    intro fixedPoint_odd
+    change Odd FPs.ncard at fixedPoint_odd
+
+    rw [←Set.ncard_add_ncard_compl FPs]
+    exact Even.odd_add not_fixedPoint_even fixedPoint_odd
+  case bwd =>
+    intro α_odd
+    change Odd FPs.ncard
+    have hyp : FPs.ncard = FPs.ncard + FPsᶜ.ncard - FPsᶜ.ncard := Nat.eq_sub_of_add_eq rfl
+    have hle : FPsᶜ.ncard ≤ Nat.card α := by
+      rw [←Set.ncard_univ α]
+      exact Set.ncard_le_ncard (Set.subset_univ FPsᶜ) Set.finite_univ
+    rw [←Set.ncard_add_ncard_compl FPs] at α_odd hle
+    rw [hyp, Nat.odd_sub hle]
+    exact ⟨fun _ ↦ not_fixedPoint_even, fun _ ↦ α_odd⟩
 end invo
 
 section Triple
@@ -631,7 +662,45 @@ lemma otherInv_fixed_iff {k : ℕ} (hp : p.Prime) (hpk : p = 4 * k+1) (t : Tripl
 
 lemma exists_fixedPoint (hp : p.Prime) (hpk : p = 4 * k + 1) (f : Triple p → Triple p)
     (hf : IsInvolution f) : ∃ t, f t = t := by
-  sorry
+  -- otherInv has exactly 1 fixed point
+  -- |ohterInv fixed| + |otherInv non-fixed| = |Triple p| = n, by Finite (Triple p)
+  -- Even |otherInv non-fixed|, therefore Odd |Triple p|
+  -- Even |f non-fixed|, therefore Odd |f fixed|
+  -- therefore, |f fixed| ≠ 0, {f fixed} nonempty, therefore exists t
+  let OI_fixed := { t | otherInv p t = t}
+  have OI_fixed_eq_singleton : OI_fixed = { otherInvFixedPt hpk } := by
+    apply Set.eq_of_subset_of_subset; swap
+    ·  -- {otherInvFixedPt hpk} ⊆ OI_fixed
+      simp only [OI_fixed, Set.singleton_subset_iff, Set.mem_setOf]
+      exact (otherInv_fixed_iff hp hpk (otherInvFixedPt hpk)).mpr rfl
+    simp only [OI_fixed, Set.subset_singleton_iff, Set.mem_setOf]
+    intro t heq
+    exact (otherInv_fixed_iff hp hpk t).mp heq
+  have h_finite := Triple.prime_isFinite hp
+  have OI_fixed_ncard_eq_one : OI_fixed.ncard = 1 := by
+    rw [OI_fixed_eq_singleton]
+    exact Set.ncard_singleton (otherInvFixedPt hpk)
+  have odd_otherInv_fixed : Odd OI_fixed.ncard := by
+    rw [OI_fixed_ncard_eq_one]
+    exact odd_iff.mpr rfl
+  have odd_card_triples : Odd (Nat.card (Triple p)) :=
+    (odd_iff_ncard_fixedPoint_odd (otherInv p) (otherInv_inv hp)).mp odd_otherInv_fixed
+
+  have odd_f_fixed : Odd {x | f x = x}.ncard := (odd_iff_ncard_fixedPoint_odd f hf).mpr odd_card_triples
+  have ncard_f_fixed_nonzero : {x | f x = x}.ncard ≠ 0 := by
+    intro heq
+    rw [heq] at odd_f_fixed
+    have zero_not_odd : ¬ Odd 0 := by exact not_odd_iff.mpr rfl
+    exact zero_not_odd odd_f_fixed
+  have f_fixed_nonempty : {x | f x = x}.Nonempty := by
+    by_contra hyp
+    rw [Set.not_nonempty_iff_eq_empty] at hyp
+    rw [hyp] at ncard_f_fixed_nonzero
+    apply ncard_f_fixed_nonzero
+    exact Set.ncard_empty (Triple p)
+  obtain ⟨t, ht⟩ := f_fixed_nonempty
+  rw [Set.mem_setOf] at ht
+  use t
 
 lemma exists_sum_squares (hp : p.Prime) (hpk : p = 4 * k + 1) : ∃ (a b : ℤ), p = a^2 + b^2 := by
   sorry
