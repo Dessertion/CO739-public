@@ -379,7 +379,10 @@ instance SquaresLE.instFinite {n : ℕ} : Finite (SquaresLE n) := by
 def ProdPairs (n : ℕ) := { (x, y) | 4 * x * y = n }
 
 /-- There are only finitely many such triples for a given `p`. Don't worry about the proof for now.-/
-instance {p : ℕ} : Finite (Triple p) := sorry
+-- note, needs to be x,y,z > 0
+-- otherwise, if x^2 = p, then infinite y,z
+-- thus, easier to just stipulate p prime, which ensures x,y,z > 0
+instance Triple.prime_isFinite {p : ℕ} (hp : p.Prime) : Finite (Triple p) := sorry
 
 def Triple.xpos (t : Triple p) (hp : p.Prime) : 0 < t.x := by
   refine t.hx.lt_of_ne ?_
