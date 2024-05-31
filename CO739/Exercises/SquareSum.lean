@@ -256,6 +256,128 @@ These are what make Zagier's proof work. They are the
   (hz : 0 ≤ z)
   (h_eq : x^2 + 4 * y * z = p)
 
+def SumPairs (n : ℕ) := {(x, y) | x + y = n}
+
+def SumPairs.to_fin {n : ℕ} (x : SumPairs n) : Fin (n + 1) := by
+  simp only [SumPairs, Set.coe_setOf] at x
+  obtain ⟨x, hx⟩ := x
+  apply Fin.mk x.1
+  exact lt_of_le_of_lt (le.intro hx) (lt_add_one n)
+
+def SumPairs.of_fin {n : ℕ} (x : Fin (n + 1)) : SumPairs n := by
+  obtain ⟨x, hx⟩ := x
+  apply le_of_lt_succ at hx
+  use (x, n-x), add_sub_of_le hx
+
+def SumPairs.equiv_fin {n : ℕ} : SumPairs n ≃ Fin (n + 1) := by
+  constructor
+  case toFun => exact to_fin
+  case invFun => exact of_fin
+  case left_inv =>
+    intro x
+    simp only [SumPairs, Set.coe_setOf] at x
+    obtain ⟨x, hx⟩ := x
+    simp only [to_fin, of_fin, Subtype.mk.injEq]
+    ext
+    · rfl
+    simp only
+    exact (Nat.eq_sub_of_add_eq' hx).symm
+  case right_inv =>
+    intro ⟨x, hx⟩
+    simp only [to_fin, of_fin]
+
+lemma SumPairs.ncard_eq {n : ℕ} : (SumPairs n).ncard = n + 1 := by
+  have card_eq_ncard : Nat.card ↑(SumPairs n) = (SumPairs n).ncard := Set.Nat.card_coe_set_eq (SumPairs n)
+  rw [←card_eq_ncard]
+  exact Nat.card_eq_of_equiv_fin SumPairs.equiv_fin
+
+instance SumPairs.instFinite {n : ℕ} : Finite (SumPairs n) :=
+  Finite.intro SumPairs.equiv_fin
+
+def PairsUpTo (n : ℕ) := {(x, y) : ℕ × ℕ | x ≤ n ∧ y ≤ n}
+
+def PairsUpTo.to_prod_fin_fin {n : ℕ} (x : PairsUpTo n) : Fin (n + 1) × Fin (n + 1) := by
+  simp only [PairsUpTo, Set.coe_setOf] at x
+  obtain ⟨⟨x, y⟩, ⟨hx, hy⟩⟩ := x
+  simp only at hx hy
+  apply lt_of_le_of_lt (c := n + 1) at hx; specialize hx (lt_add_one n)
+  apply lt_of_le_of_lt (c := n + 1) at hy; specialize hy (lt_add_one n)
+  exact ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
+
+def PairsUpTo.of_prod_fin_fin {n : ℕ} (x : Fin (n + 1) × Fin (n + 1)) : PairsUpTo n := by
+  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ := x
+  apply le_of_lt_succ at hx
+  apply le_of_lt_succ at hy
+  simp only [PairsUpTo, Set.coe_setOf]
+  constructor
+  case val => exact ⟨x, y⟩
+  case property => exact ⟨hx, hy⟩
+  -- use ⟨x, y⟩
+
+set_option pp.proofs true in
+def PairsUpTo.equiv_prod_fin_fin {n : ℕ} : PairsUpTo n ≃ Fin (n + 1) × Fin (n + 1) := by
+  constructor
+  case toFun => exact to_prod_fin_fin
+  case invFun => exact of_prod_fin_fin
+  case left_inv =>
+    intro x
+    simp only [PairsUpTo, Set.coe_setOf] at x
+    obtain ⟨⟨x, y⟩, ⟨hx, hy⟩⟩ := x
+    simp only at hx hy
+    simp only [to_prod_fin_fin, of_prod_fin_fin, id_eq]
+  case right_inv =>
+    intro ⟨x, y⟩
+    simp only [to_prod_fin_fin, of_prod_fin_fin, id_eq, Fin.eta, Prod.mk.eta]
+    -- ????????????????? this somehow gets lean to actually compute
+    let ⟨_, _⟩ := (of_prod_fin_fin (x, y)).property
+    simp only
+
+noncomputable def PairsUpTo.equiv_fin {n : ℕ} : PairsUpTo n ≃ Fin ((n + 1) * (n + 1)) := by
+  apply equiv_prod_fin_fin.trans
+  have card_prod_eq : Fintype.card (Fin (n + 1) × Fin (n + 1)) = (n + 1) * (n + 1) := by
+    rw [Fintype.card_prod]
+    simp only [card_eq_fintype_card, Fintype.card_fin]
+  have card_fin_eq : Fintype.card (Fin ((n + 1) * (n + 1))) = (n + 1) * (n + 1) := by
+    exact Fintype.card_fin ((n + 1) * (n + 1))
+  rw [←card_fin_eq] at card_prod_eq
+  apply Fintype.equivOfCardEq; assumption
+
+lemma PairsUpTo.ncard_eq {n : ℕ} : (PairsUpTo n).ncard = (n + 1) * (n + 1) := by
+  rw [←Set.Nat.card_coe_set_eq (PairsUpTo n)]
+  exact Nat.card_eq_of_equiv_fin equiv_fin
+
+instance PairsUpTo.instFinite {n : ℕ} : Finite (PairsUpTo n) :=
+  Finite.intro equiv_fin
+
+def SquaresLE (n : ℕ) := { x | x * x ≤ n }
+
+lemma SquaresLE.nonempty {n : ℕ} : (SquaresLE n).Nonempty := by
+  use 0
+  simp only [SquaresLE, Set.mem_setOf, mul_zero, Nat.zero_le]
+
+lemma SquaresLE.bounded {n : ℕ} : ∀ x, n < x → x ∉ SquaresLE n := by
+  intro x hlt xS
+  simp only [SquaresLE, Set.mem_setOf] at xS
+  rw [←Nat.mul_self_lt_mul_self_iff] at hlt
+  refine (lt_of_le_of_lt ?_ (hlt.trans_le xS)).ne rfl
+  exact Nat.le_mul_self n
+
+lemma SquaresLE.subset_interval {n : ℕ} : SquaresLE n ⊆ Set.Ico 0 (n + 1) := by
+  intro x xS
+  simp only [SquaresLE, Set.mem_setOf, Set.Ico]
+  refine ⟨Nat.zero_le x, ?_⟩
+  by_contra hyp
+  apply lt_of_succ_le ∘ le_of_not_lt at hyp
+  apply SquaresLE.bounded x hyp xS
+
+instance SquaresLE.instFinite {n : ℕ} : Finite (SquaresLE n) := by
+  let I := Set.Ico 0 (n + 1)
+  have I_finite : Finite I := by
+    apply Finite.of_fintype
+  apply Set.Finite.subset I_finite SquaresLE.subset_interval
+
+def ProdPairs (n : ℕ) := { (x, y) | 4 * x * y = n }
+
 /-- There are only finitely many such triples for a given `p`. Don't worry about the proof for now.-/
 instance {p : ℕ} : Finite (Triple p) := sorry
 
