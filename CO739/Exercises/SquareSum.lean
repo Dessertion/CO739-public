@@ -703,7 +703,23 @@ lemma exists_fixedPoint (hp : p.Prime) (hpk : p = 4 * k + 1) (f : Triple p → T
   use t
 
 lemma exists_sum_squares (hp : p.Prime) (hpk : p = 4 * k + 1) : ∃ (a b : ℤ), p = a^2 + b^2 := by
-  sorry
+  -- apply exists_fixedPoint to the obvious involution, flipInv
+  obtain ⟨fp, hfp⟩ := exists_fixedPoint hp hpk (flipInv p) (flipInv_involution p)
+  let ffp := flipInv p fp
+  have h_eq := fp.h_eq
+  have ffp_x_eq_fp_x : ffp.x = fp.x := rfl
+  have ffp_y_eq_fp_z : ffp.y = fp.z := rfl
+  have ffp_z_eq_fp_y : ffp.z = fp.y := rfl
 
+  have fp_y_eq_fp_z : fp.y = fp.z := by
+    rw [←ffp_y_eq_fp_z]
+    exact congrArg Triple.y (id hfp.symm)
+  rw [←fp_y_eq_fp_z] at h_eq
+  rw [mul_assoc, ←pow_two] at h_eq
+  have four_eq_square_two : (4 : Int) = 2 ^ 2 := by rfl
+  rw [four_eq_square_two] at h_eq
+  rw [←mul_pow] at h_eq
+  use fp.x, (2 * fp.y)
+  exact h_eq.symm
 
 end Triple
