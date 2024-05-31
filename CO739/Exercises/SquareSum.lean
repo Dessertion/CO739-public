@@ -384,22 +384,37 @@ lemma A3_typeOne {t : Triple p} (ht3 : TypeThree t) : TypeOne (A3 t ht3) := by
 /-- The actual definition of `otherInv`. Its value at `t` is `A_i t`, where `t` has type `i`. -/
 noncomputable def otherInv (p : ℕ) (t : Triple p) : Triple p :=
   open Classical in
-  if h1 : TypeOne t then A1 t h1
-  else if h2 : TypeTwo t then A2 t h2
-  else A3 t (typeThree_of_not_typeOne_typeTwo t h1 h2)
+  if ht1 : TypeOne t then A1 t ht1
+  else if ht2 : TypeTwo t then A2 t ht2
+  else A3 t (typeThree_of_not_typeOne_typeTwo t ht1 ht2)
 
-lemma otherInv_apply_typeOne {t : Triple p} (h1 : TypeOne t) : otherInv p t = A1 t h1 := by
-  simp [otherInv, h1]
+lemma otherInv_apply_typeOne {t : Triple p} (ht1 : TypeOne t) : otherInv p t = A1 t ht1 := by
+  simp [otherInv, ht1]
 
-lemma otherInv_apply_typeTwo {t : Triple p} (h2 : TypeTwo t) : otherInv p t = A2 t h2 := by
-  simp [otherInv, h2.not_typeOne, h2]
+lemma otherInv_apply_typeTwo {t : Triple p} (ht2 : TypeTwo t) : otherInv p t = A2 t ht2 := by
+  simp [otherInv, ht2.not_typeOne, ht2]
 
-lemma otherInv_apply_typeThree (hp : p.Prime) {t : Triple p} (h3 : TypeThree t) :
-    otherInv p t = A3 t h3 := by
-  simp [otherInv, h3.not_typeOne hp, h3.not_typeTwo]
+lemma otherInv_apply_typeThree (hp : p.Prime) {t : Triple p} (ht3 : TypeThree t) :
+    otherInv p t = A3 t ht3 := by
+  simp [otherInv, ht3.not_typeOne hp, ht3.not_typeTwo]
 
 lemma otherInv_inv (hp : p.Prime) : IsInvolution (otherInv p) := by
-  sorry
+  intro t
+  obtain (ht1|hnt1) := em (TypeOne t)
+  · rw [otherInv_apply_typeOne ht1]
+    rw [otherInv_apply_typeThree hp (A1_typeThree ht1)]
+    simp [A3, A1]
+    ring_nf
+  obtain (ht2|hnt2) := em (TypeTwo t)
+  · rw [otherInv_apply_typeTwo ht2]
+    rw [otherInv_apply_typeTwo (A2_typeTwo hp ht2)]
+    simp [A2]
+    ring_nf
+  have ht3 := typeThree_of_not_typeOne_typeTwo t hnt1 hnt2
+  rw [otherInv_apply_typeThree hp ht3]
+  rw [otherInv_apply_typeOne (A3_typeOne ht3)]
+  simp [A1, A3]
+  ring_nf
 
 def otherInvFixedPt {k : ℕ} (hpk : p = 4 * k+1) : Triple p where
   x := 1
@@ -412,11 +427,59 @@ def otherInvFixedPt {k : ℕ} (hpk : p = 4 * k+1) : Triple p where
 
 lemma otherInvFixedPt.typeTwo (hp : p.Prime) (hpk : p = 4 * k+1) :
     TypeTwo (otherInvFixedPt hpk) := by
-  sorry
+  simp [TypeTwo, otherInvFixedPt]
+  by_contra h0
+  apply le_of_not_lt at h0
+  rw [le_zero_eq] at h0
+  simp [h0] at hpk
+  rw [hpk] at hp
+  exact Nat.not_prime_one hp
 
 lemma otherInv_fixed_iff {k : ℕ} (hp : p.Prime) (hpk : p = 4 * k+1) (t : Triple p) :
     otherInv p t = t ↔ t = otherInvFixedPt hpk := by
-  sorry
+  constructor
+  case mpr =>
+    intro heq
+    have ht2 : TypeTwo t := by
+      rw [heq]
+      exact otherInvFixedPt.typeTwo hp hpk
+    rw [otherInv_apply_typeTwo ht2]
+    simp [A2, otherInvFixedPt] at heq ⊢
+    subst heq
+    simp
+  case mp =>
+    intro heq
+    obtain (ht1|hnt1) := em (TypeOne t)
+    · rw [otherInv_apply_typeOne ht1] at heq
+      simp [A1] at heq
+      exfalso
+      have bad_eq : t.x + 2 * t.z = t.x := by
+        conv => right; rw [←heq]; simp
+      simp at bad_eq
+      exact (Triple.zpos t hp).ne bad_eq.symm
+    obtain (hnt2|ht2) := em' (TypeTwo t)
+    · have ht3 := typeThree_of_not_typeOne_typeTwo t hnt1 hnt2
+      rw [otherInv_apply_typeThree hp ht3] at heq
+      simp [A3] at heq
+      exfalso
+      have bad_eq : t.x - 2 * t.y = t.x := by
+        conv => right; rw [←heq]; simp
+      simp at bad_eq
+      exact (Triple.ypos t hp).ne bad_eq.symm
+    rw [otherInv_apply_typeTwo ht2] at heq
+    simp [A2] at heq
+    have eq_xy : t.x - t.y + t.z = t.z := by
+      conv => right; rw [←heq]; simp
+    simp at eq_xy
+    apply congr_arg (fun z => z + t.y) at eq_xy
+    simp at eq_xy
+    obtain (one_lt|le_one) := em' (t.x ≤ 1)
+    · apply lt_of_not_le at one_lt
+      exfalso
+      have h_eq := t.h_eq
+      rw [←eq_xy] at h_eq
+      sorry
+    sorry
 
 lemma exists_fixedPoint (hp : p.Prime) (hpk : p = 4 * k + 1) (f : Triple p → Triple p)
     (hf : IsInvolution f) : ∃ t, f t = t := by
