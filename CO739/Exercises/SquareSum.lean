@@ -599,9 +599,32 @@ lemma otherInv_fixed_iff {k : ℕ} (hp : p.Prime) (hpk : p = 4 * k+1) (t : Tripl
     · apply lt_of_not_le at one_lt
       exfalso
       have h_eq := t.h_eq
-      rw [←eq_xy] at h_eq
-      sorry
-    sorry
+      rw [←eq_xy, pow_two] at h_eq
+      conv at h_eq => left; right; rw [mul_assoc, mul_comm, mul_assoc]
+      rw [←mul_add] at h_eq
+      have one_lt_sum : 1 < t.x + t.z * 4 := by linarith [t.xpos hp, t.zpos hp]
+      have zero_le_sum : 0 ≤ t.x + t.z * 4 := by linarith [one_lt_sum]
+      obtain (x0|sum0) := Int.eq_one_or_eq_one_of_mul_prime t.hx zero_le_sum hp h_eq
+      · exact one_lt.ne x0.symm
+      exact one_lt_sum.ne sum0.symm
+    have x_eq_1 : t.x = 1 := by
+      linarith [le_one, t.xpos hp]
+    have h_eq := t.h_eq
+    simp only [←eq_xy, pow_two, mul_one, x_eq_1] at h_eq
+    ext
+    · -- t.x = other.x = 1
+      rw [x_eq_1]
+      rfl
+    · -- t.y = other.y = 1
+      rw [←eq_xy, x_eq_1,]
+      rfl
+    -- t.z = k
+    change t.z = k
+    zify at hpk
+    rw [hpk] at h_eq
+    rw [add_comm, add_left_inj] at h_eq
+    have four_ne_zero : (4 : Int) ≠ 0 := by linarith
+    exact Int.eq_of_mul_eq_mul_left four_ne_zero h_eq
 
 lemma exists_fixedPoint (hp : p.Prime) (hpk : p = 4 * k + 1) (f : Triple p → Triple p)
     (hf : IsInvolution f) : ∃ t, f t = t := by
