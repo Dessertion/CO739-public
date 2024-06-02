@@ -287,134 +287,6 @@ These are what make Zagier's proof work. They are the
   (hz : 0 ≤ z)
   (h_eq : x^2 + 4 * y * z = p)
 
-def SumPairs (n : ℕ) := {(x, y) | x + y = n}
-
-def SumPairs.to_fin {n : ℕ} (x : SumPairs n) : Fin (n + 1) := by
-  simp only [SumPairs, Set.coe_setOf] at x
-  obtain ⟨x, hx⟩ := x
-  apply Fin.mk x.1
-  exact lt_of_le_of_lt (le.intro hx) (lt_add_one n)
-
-def SumPairs.of_fin {n : ℕ} (x : Fin (n + 1)) : SumPairs n := by
-  obtain ⟨x, hx⟩ := x
-  apply le_of_lt_succ at hx
-  use (x, n-x), add_sub_of_le hx
-
-def SumPairs.equiv_fin {n : ℕ} : SumPairs n ≃ Fin (n + 1) := by
-  constructor
-  case toFun => exact to_fin
-  case invFun => exact of_fin
-  case left_inv =>
-    intro x
-    simp only [SumPairs, Set.coe_setOf] at x
-    obtain ⟨x, hx⟩ := x
-    simp only [to_fin, of_fin, Subtype.mk.injEq]
-    ext
-    · rfl
-    simp only
-    exact (Nat.eq_sub_of_add_eq' hx).symm
-  case right_inv =>
-    intro ⟨x, hx⟩
-    simp only [to_fin, of_fin]
-
-lemma SumPairs.ncard_eq {n : ℕ} : (SumPairs n).ncard = n + 1 := by
-  have card_eq_ncard : Nat.card ↑(SumPairs n) = (SumPairs n).ncard := Set.Nat.card_coe_set_eq (SumPairs n)
-  rw [←card_eq_ncard]
-  exact Nat.card_eq_of_equiv_fin SumPairs.equiv_fin
-
-instance SumPairs.instFinite {n : ℕ} : Finite (SumPairs n) :=
-  Finite.intro SumPairs.equiv_fin
-
-def PairsUpTo (n : ℕ) := {(x, y) : ℕ × ℕ | x ≤ n ∧ y ≤ n}
-
-def PairsUpTo.to_prod_fin_fin {n : ℕ} (x : PairsUpTo n) : Fin (n + 1) × Fin (n + 1) := by
-  simp only [PairsUpTo, Set.coe_setOf] at x
-  obtain ⟨⟨x, y⟩, ⟨hx, hy⟩⟩ := x
-  simp only at hx hy
-  apply lt_of_le_of_lt (c := n + 1) at hx; specialize hx (lt_add_one n)
-  apply lt_of_le_of_lt (c := n + 1) at hy; specialize hy (lt_add_one n)
-  exact ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
-
-def PairsUpTo.of_prod_fin_fin {n : ℕ} (x : Fin (n + 1) × Fin (n + 1)) : PairsUpTo n := by
-  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ := x
-  apply le_of_lt_succ at hx
-  apply le_of_lt_succ at hy
-  simp only [PairsUpTo, Set.coe_setOf]
-  constructor
-  case val => exact ⟨x, y⟩
-  case property => exact ⟨hx, hy⟩
-  -- use ⟨x, y⟩
-
-set_option pp.proofs true in
-def PairsUpTo.equiv_prod_fin_fin {n : ℕ} : PairsUpTo n ≃ Fin (n + 1) × Fin (n + 1) := by
-  constructor
-  case toFun => exact to_prod_fin_fin
-  case invFun => exact of_prod_fin_fin
-  case left_inv =>
-    intro x
-    simp only [PairsUpTo, Set.coe_setOf] at x
-    obtain ⟨⟨x, y⟩, ⟨hx, hy⟩⟩ := x
-    simp only at hx hy
-    simp only [to_prod_fin_fin, of_prod_fin_fin, id_eq]
-  case right_inv =>
-    intro ⟨x, y⟩
-    simp only [to_prod_fin_fin, of_prod_fin_fin, id_eq, Fin.eta, Prod.mk.eta]
-    -- ????????????????? this somehow gets lean to actually compute
-    let ⟨_, _⟩ := (of_prod_fin_fin (x, y)).property
-    simp only
-
-noncomputable def PairsUpTo.equiv_fin {n : ℕ} : PairsUpTo n ≃ Fin ((n + 1) * (n + 1)) := by
-  apply equiv_prod_fin_fin.trans
-  have card_prod_eq : Fintype.card (Fin (n + 1) × Fin (n + 1)) = (n + 1) * (n + 1) := by
-    rw [Fintype.card_prod]
-    simp only [card_eq_fintype_card, Fintype.card_fin]
-  have card_fin_eq : Fintype.card (Fin ((n + 1) * (n + 1))) = (n + 1) * (n + 1) := by
-    exact Fintype.card_fin ((n + 1) * (n + 1))
-  rw [←card_fin_eq] at card_prod_eq
-  apply Fintype.equivOfCardEq; assumption
-
-lemma PairsUpTo.ncard_eq {n : ℕ} : (PairsUpTo n).ncard = (n + 1) * (n + 1) := by
-  rw [←Set.Nat.card_coe_set_eq (PairsUpTo n)]
-  exact Nat.card_eq_of_equiv_fin equiv_fin
-
-instance PairsUpTo.instFinite {n : ℕ} : Finite (PairsUpTo n) :=
-  Finite.intro equiv_fin
-
-def SquaresLE (n : ℕ) := { x | x * x ≤ n }
-
-lemma SquaresLE.nonempty {n : ℕ} : (SquaresLE n).Nonempty := by
-  use 0
-  simp only [SquaresLE, Set.mem_setOf, mul_zero, Nat.zero_le]
-
-lemma SquaresLE.bounded {n : ℕ} : ∀ x, n < x → x ∉ SquaresLE n := by
-  intro x hlt xS
-  simp only [SquaresLE, Set.mem_setOf] at xS
-  rw [←Nat.mul_self_lt_mul_self_iff] at hlt
-  refine (lt_of_le_of_lt ?_ (hlt.trans_le xS)).ne rfl
-  exact Nat.le_mul_self n
-
-lemma SquaresLE.subset_interval {n : ℕ} : SquaresLE n ⊆ Set.Ico 0 (n + 1) := by
-  intro x xS
-  simp only [SquaresLE, Set.mem_setOf, Set.Ico]
-  refine ⟨Nat.zero_le x, ?_⟩
-  by_contra hyp
-  apply lt_of_succ_le ∘ le_of_not_lt at hyp
-  apply SquaresLE.bounded x hyp xS
-
-instance SquaresLE.instFinite {n : ℕ} : Finite (SquaresLE n) := by
-  let I := Set.Ico 0 (n + 1)
-  have I_finite : Finite I := by
-    apply Finite.of_fintype
-  apply Set.Finite.subset I_finite SquaresLE.subset_interval
-
-def ProdPairs (n : ℕ) := { (x, y) | 4 * x * y = n }
-
-/-- There are only finitely many such triples for a given `p`. Don't worry about the proof for now.-/
--- note, needs to be x,y,z > 0
--- otherwise, if x^2 = p, then infinite y,z
--- thus, easier to just stipulate p prime, which ensures x,y,z > 0
-instance Triple.prime_isFinite {p : ℕ} (hp : p.Prime) : Finite (Triple p) := sorry
-
 def Triple.xpos (t : Triple p) (hp : p.Prime) : 0 < t.x := by
   refine t.hx.lt_of_ne ?_
   intro h0
@@ -436,6 +308,134 @@ def Triple.zpos (t : Triple p) (hp : p.Prime) : 0 < t.z := by
   have hmul := t.h_eq
   simp only [← h0, mul_zero, zero_mul, add_zero] at hmul
   exact Int.square_not_prime t.x p hmul hp
+
+lemma Triple.le_sum {p : ℕ} (t : Triple p) : t.x ^ 2 ≤ p ∧ 4 * t.y * t.z ≤ p := by
+  have h_eq := t.h_eq
+  have zero_le_four_y_z : 0 ≤ 4 * t.y * t.z := by
+    have zero_le_four : 0 ≤ (4 : Int) := by linarith
+    refine Int.mul_nonneg ?_ t.hz
+    refine Int.mul_nonneg zero_le_four t.hy
+  have zero_le_x_sq : 0 ≤ t.x ^ 2 := by
+    exact sq_nonneg t.x
+  refine ⟨?left, ?right⟩
+  case left =>
+    rw [←h_eq]
+    conv => left; rw [←add_zero (t.x ^ 2)]
+    exact Int.add_le_add (le_refl _) zero_le_four_y_z
+  case right =>
+    rw [←h_eq]
+    conv => left; rw [←zero_add (4 * t.y * t.z)]
+    exact Int.add_le_add zero_le_x_sq (le_refl _)
+
+lemma Triple.x_lt_sum {p : ℕ} (t : Triple p) : t.x < p + 1 := by
+  have x_le : t.x ≤ p := by
+    refine le_trans ?_ (le_sum t).1
+    exact Int.le_self_sq t.x
+  rwa [Int.lt_add_one_iff]
+
+lemma Triple.y_lt_sum {p : ℕ} (hp : p.Prime) (t : Triple p) : t.y < p + 1 := by
+  have hle := (le_sum t).2
+  rw [Int.lt_add_one_iff]
+  refine le_trans ?_ hle
+  conv => right; rw [mul_assoc, mul_comm, mul_assoc]
+  conv => left; rw [←mul_one t.y]
+  refine Int.mul_le_mul_of_nonneg_left ?_ t.hy
+  linarith [t.zpos hp]
+
+lemma Triple.z_lt_sum {p : ℕ} (hp : p.Prime) (t : Triple p) : t.z < p + 1 := by
+  have hle := (le_sum t).2
+  rw [Int.lt_add_one_iff]
+  refine le_trans ?_ hle
+  conv => left; rw [←one_mul t.z]
+  refine Int.mul_le_mul_of_nonneg_right ?_ t.hz
+  linarith [t.ypos hp]
+
+def Triple.x_nonneg {p : ℕ} (t : Triple p) : Σ' (n : ℕ), t.x = n := by
+  generalize x_def : t.x = x
+  use x.toNat
+  cases x
+  case ofNat n => rfl
+  case negSucc n =>
+    exfalso
+    have oops : Int.negSucc n < 0 := Int.negSucc_lt_zero n
+    rw [←x_def] at oops
+    apply not_le_of_lt at oops
+    exact oops t.hx
+
+def Triple.y_nonneg {p : ℕ} (t : Triple p) : Σ' (n : ℕ), t.y = n := by
+  generalize y_def : t.y = y
+  use y.toNat
+  cases y
+  case ofNat n => rfl
+  case negSucc n =>
+    exfalso
+    have oops : Int.negSucc n < 0 := Int.negSucc_lt_zero n
+    rw [←y_def] at oops
+    apply not_le_of_lt at oops
+    exact oops t.hy
+
+def Triple.z_nonneg {p : ℕ} (t : Triple p) : Σ' (n : ℕ), t.z = n := by
+  generalize z_def : t.z = z
+  use z.toNat
+  cases z
+  case ofNat n => rfl
+  case negSucc n =>
+    exfalso
+    have oops : Int.negSucc n < 0 := Int.negSucc_lt_zero n
+    rw [←z_def] at oops
+    apply not_le_of_lt at oops
+    exact oops t.hz
+
+def Triple.fin_map {p : ℕ} (hp : p.Prime) (t : Triple p) : Fin (p + 1) × Fin (p + 1) × Fin (p + 1) := by
+  refine ⟨?x, ⟨?y, ?z⟩⟩
+  case x =>
+    have hlt := t.x_lt_sum
+    obtain ⟨n, hn⟩ := t.x_nonneg
+    rw [hn] at hlt
+    change n.cast < (p + 1).cast at hlt
+    rw [Int.ofNat_lt] at hlt
+    exact ⟨n, hlt⟩
+  case y =>
+    have hlt := t.y_lt_sum hp
+    obtain ⟨n, hn⟩ := t.y_nonneg
+    rw [hn] at hlt
+    change n.cast < (p + 1).cast at hlt
+    rw [Int.ofNat_lt] at hlt
+    exact ⟨n, hlt⟩
+  case z =>
+    have hlt := t.z_lt_sum hp
+    obtain ⟨n, hn⟩ := t.z_nonneg
+    rw [hn] at hlt
+    change n.cast < (p + 1).cast at hlt
+    rw [Int.ofNat_lt] at hlt
+    exact ⟨n, hlt⟩
+
+lemma Triple.fin_map_injective {p : ℕ} (hp : p.Prime) : Function.Injective (Triple.fin_map hp) := by
+  intro t1 t2 eq
+  let ft1 := t1.fin_map hp
+  let ft2 := t2.fin_map hp
+  change ft1 = ft2 at eq
+  ext
+  case x =>
+    have xeq_1 : t1.x_nonneg.1 = ft1.1 := rfl
+    have xeq_2 : t2.x_nonneg.1 = ft2.1 := rfl
+    rw [t1.x_nonneg.2, t2.x_nonneg.2, xeq_1, xeq_2, eq]
+  case y =>
+    have yeq_1 : t1.y_nonneg.1 = ft1.2.1 := rfl
+    have yeq_2 : t2.y_nonneg.1 = ft2.2.1 := rfl
+    rw [t1.y_nonneg.2, t2.y_nonneg.2, yeq_1, yeq_2, eq]
+  case z =>
+    have zeq_1 : t1.z_nonneg.1 = ft1.2.2 := rfl
+    have zeq_2 : t2.z_nonneg.1 = ft2.2.2 := rfl
+    rw [t1.z_nonneg.2, t2.z_nonneg.2, zeq_1, zeq_2, eq]
+
+/-- There are only finitely many such triples for a given `p`. Don't worry about the proof for now.-/
+-- note, needs to be x,y,z > 0
+-- otherwise, if x^2 = p, then infinite y,z
+-- thus, easier to just stipulate p prime, which ensures x,y,z > 0
+instance Triple.prime_isFinite {p : ℕ} (hp : p.Prime) : Finite (Triple p) := by
+  -- if we can show injection into Finite type, then Finite
+  apply Finite.of_injective_finite_range (Triple.fin_map_injective hp)
 
 /-- Define the obvious involution which swaps the values of `y` and `z`. -/
 def flipInv (p : ℕ) (t : Triple p) : Triple p where
