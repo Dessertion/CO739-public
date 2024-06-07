@@ -47,6 +47,7 @@ right now, be my guest!
     that teaches you how to use Lean4 as an actual programming language. I know almost nothing about this side of the
     language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
 * My [Lean Matroids Repo](https://github.com/apnelson1/Matroid). Here be dragons.  
+* [Information about forks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)
 
 **Exercises** 
 
