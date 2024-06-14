@@ -47,6 +47,7 @@ right now, be my guest!
     that teaches you how to use Lean4 as an actual programming language. I know almost nothing about this side of the
     language, but I hear that you can do things like make it say "Hello World" and sort arrays. 
 * My [Lean Matroids Repo](https://github.com/apnelson1/Matroid). Here be dragons.  
+* [Information about forks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)
 
 **Exercises** 
 
@@ -63,7 +64,7 @@ right now, be my guest!
       The proof follows a sketch given in an exercise of Tao's 'Analysis 1'.
       (The sketch is reproduced in the comments in the file, so there is probably no need to refer to the book directly.)
 
-* [`SquareSum.lean](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/SquareSum.lean)
+* [`SquareSum.lean`](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/SquareSum.lean):
     A formalization of Zagier's 'one-sentence' [proof](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.2307/2323918/fulltext.pdf) that every prime `p ≡ 1 (mod 4)` is the sum of two squares; 
     The formalization is more than one sentence. 
 
