@@ -100,7 +100,7 @@ These are what make Zagier's proof work. They are the
   (h_eq : x^2 + 4 * y * z = p)
 
 /-- There are only finitely many such triples for a given `p`. Don't worry about the proof for now.-/
-instance {p : ℕ} : Finite (Triple p) := sorry
+instance {p : ℕ} (hp : p.Prime) : Finite (Triple p) := sorry
 
 def Triple.xpos (t : Triple p) (hp : p.Prime) : 0 < t.x := by
   refine t.hx.lt_of_ne ?_
@@ -197,7 +197,7 @@ lemma A2_typeTwo (hp : p.Prime) {t : Triple p} (ht : TypeTwo t) : TypeTwo (A2 t 
 lemma A3_typeOne {t : Triple p} (ht : TypeThree t) : TypeOne (A3 t ht) := by
   sorry
 
-/-- The actual definition of `otherInv`. Its value at `t` is `A_i t`, where `t` has type `i`. -/
+/- The actual definition of `otherInv`. Its value at `t` is `A_i t`, where `t` has type `i`. -/
 open Classical in
 noncomputable def otherInv (p : ℕ) (t : Triple p) : Triple p :=
   if h1 : TypeOne t then A1 t h1

@@ -66,3 +66,6 @@ right now, be my guest!
 * [`SquareSum.lean](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/SquareSum.lean)
     A formalization of Zagier's 'one-sentence' [proof](https://people.mpim-bonn.mpg.de/zagier/files/doi/10.2307/2323918/fulltext.pdf) that every prime `p ≡ 1 (mod 4)` is the sum of two squares; 
     The formalization is more than one sentence. 
+
+* [`WellQuasiOrder.lean](https://github.com/apnelson1/CO739/blob/main/CO739/Exercises/WellQuasiOrder.lean)
+    The definition of a well-quasi-order, and a characterization of well-quasi-orders in terms of antichains and descending sequences. 
