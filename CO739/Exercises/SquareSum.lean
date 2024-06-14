@@ -537,7 +537,7 @@ lemma A3_typeOne {t : Triple p} (ht3 : TypeThree t) : TypeOne (A3 t ht3) := by
   ring_nf
   linarith [t.hz]
 
-/-- The actual definition of `otherInv`. Its value at `t` is `A_i t`, where `t` has type `i`. -/
+/- The actual definition of `otherInv`. Its value at `t` is `A_i t`, where `t` has type `i`. -/
 noncomputable def otherInv (p : ℕ) (t : Triple p) : Triple p :=
   open Classical in
   if ht1 : TypeOne t then A1 t ht1
