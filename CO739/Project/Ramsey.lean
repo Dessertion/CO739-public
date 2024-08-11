@@ -5,7 +5,16 @@ open Set
 open Classical
 
 /-
-general overview of algorithm:
+
+In this file, we aim to prove the `ramseyGraph` theorem that was left `sorry`ied for 
+`WellQuasiOrder`:
+```
+theorem ramseyGraph (P : ℕ → ℕ → Prop) :
+  ∃ a : ℕ → ℕ, StrictMono a ∧
+    ((∀ {i j}, i < j → P (a i) (a j)) ∨ (∀ {i j}, i < j → ¬ P (a i) (a j)))
+```
+
+General overview of algorithm:
   S ← ℕ
   l ← []
 
@@ -25,11 +34,13 @@ general overview of algorithm:
 At the end of each iteration, S is Infinite, thus in the limit, l will be 
 Infinite in size.
 
-For any x ∈ l, either Infinite {y | x < y ∧ P x y} or 
-Infinite {y | x < y ∧ ¬ P x y}. We can colour all x's of the first category Red 
-and the second category Blue. By pigeonhole, there will be either Infinite Red 
-coloured x's or Infinite Blue coloured x's. This directly gives us the 
-(a : ℕ → ℕ) needed for our ramseyGraph theorem.
+For any `x ∈ l`, `Infinite {y | x < y ∧ P x y}` or `Infinite {y | x < y ∧ ¬ P x y}`.
+We can colour all `x`s of the first category `Red` and the second category Blue. 
+By pigeonhole, there will be either Infinite `Red` coloured `x`s or Infinite Blue coloured `x`s.
+Note that `∀ i j ∈ {y | x < y ∧ P x y}, i < j → P i j` and 
+that `∀ i j ∈ {y | x < y ∧ ¬ P x y}, i < j → ¬ P i j`.
+Thus, picking whichever set is Infinite gives us the `(a : ℕ → ℕ)` needed for our 
+`ramseyGraph` theorem.
 -/
 
 

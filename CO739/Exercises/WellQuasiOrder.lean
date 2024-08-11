@@ -1,5 +1,6 @@
 import Mathlib.Tactic
 import Mathlib.Order.Antichain
+import CO739.Project.Ramsey
 
 variable {α : Type*} [Preorder α] {x y z : α} {A : Set α}
 
@@ -8,10 +9,10 @@ section prereqs
 
 /- A version of Ramsey's theorem. Trying to prove this would be a separate project
  that probably belongs in another file. -/
-theorem ramseyGraph (P : ℕ → ℕ → Prop) :
-    ∃ a : ℕ → ℕ, StrictMono a ∧
-      ((∀ {i j}, i < j → P (a i) (a j)) ∨ (∀ {i j}, i < j → ¬ P (a i) (a j))) :=
-  sorry
+-- theorem ramseyGraph (P : ℕ → ℕ → Prop) :
+--     ∃ a : ℕ → ℕ, StrictMono a ∧
+--       ((∀ {i j}, i < j → P (a i) (a j)) ∨ (∀ {i j}, i < j → ¬ P (a i) (a j))) :=
+--   sorry
 
 end prereqs
 
