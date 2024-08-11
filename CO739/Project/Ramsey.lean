@@ -22,18 +22,51 @@ general overview of algorithm:
       -- then we filter out all y's that do satisfy P x y
       S ← S \ {y ∈ S | P x y}
 
-at the end of each iteration, S is Infinite, thus in the limit, l will be Infinite in size
+At the end of each iteration, S is Infinite, thus in the limit, l will be 
+Infinite in size.
 
-for any x ∈ l, either Infinite {y | x < y ∧ P x y} or Infinite {y | x < y ∧ ¬ P x y}
-we can colour all x's of the first category Red and the second category Blue
-by pigeonhole, there will be either Infinite Red coloured x's or Infinite Blue coloured x's
-this directly gives us the (a : ℕ → ℕ) needed for our ramseyGraph theorem
+For any x ∈ l, either Infinite {y | x < y ∧ P x y} or 
+Infinite {y | x < y ∧ ¬ P x y}. We can colour all x's of the first category Red 
+and the second category Blue. By pigeonhole, there will be either Infinite Red 
+coloured x's or Infinite Blue coloured x's. This directly gives us the 
+(a : ℕ → ℕ) needed for our ramseyGraph theorem.
 -/
+
+
 
 def IsRed  (P : ℕ → ℕ → Prop) (a : ℕ) (S : Set ℕ) := {b : S | P a b}.Infinite
 def IsBlue (P : ℕ → ℕ → Prop) (a : ℕ) (S : Set ℕ) := {b : S | ¬ P a b}.Infinite
+/-
+The colour predicate IsRed on a set `S` wrt `a : ℕ` means:
+  `{b ∈ S | P a b}` is Infinite
+(Resp. IsBlue means that `{b ∈ S | ¬P a b}` is Infinite.)
 
--- useful lemma for converting from subtype
+Despite the fact that it's first and foremost a predicate on a set, 
+we've chosen to formalize it as explicitly taking (`a` : ℕ) and making no 
+assertion that this `a` actually is the minimum element of `S`, as in the algorithm.
+
+This is mainly for the sake of convenience in proof — it turns out to be quite useful to let
+`a` be elements outside of `S` (though, they will still be connected in other ways).
+
+
+Note also that though we *mean* `{b ∈ S | P a b}.Infinite`, we use 
+`{b : ↑S | P a b}.Infinite` -- definitionally equivalent to
+`{b : {x // x ∈ S} | P a b}.Infinite`. This is purely for the fact that in
+this setting, `{b : ↑S | ¬P a b} = {b : ↑S | P a b}ᶜ` is now true by 
+definition, which allows for easier proofs of Infiniteness/Finiteness.
+
+
+Finally, though on paper we have two colours, Red and Blue, knowing that something is 
+coloured Blue is actually far less important compared to knowing something is 
+*not* Red. This is because `¬IsRed → IsBlue`, but the converse does *not* hold 
+true (since there's nothing stopping a set from satisfying *both* `IsRed` and 
+`IsBlue` at the same time). 
+
+`IsBlue` really only comes into play one time, in the proof that every step of our
+algorithm still returns an Infinite set.
+-/
+
+-- Useful lemma for converting from subtype.
 lemma subtype_eq_subset {α : Type*} {S : Set α} (P : α → Prop) :
     {x : S | P x} = {x ∈ S | P x} := by
   ext x; constructor <;> intro h
@@ -42,7 +75,7 @@ lemma subtype_eq_subset {α : Type*} {S : Set α} (P : α → Prop) :
   suffices P x ∧ x ∈ S by simpa
   exact h.symm
 
--- if any set IsRed (resp. IsBlue) wrt a, then its superset is too.
+-- If any set IsRed wrt a, then its superset is too.
 lemma IsRed_of_subset
     {P : ℕ → ℕ → Prop} {a : ℕ} {S : Set ℕ}
     (hS : IsRed P a S)
@@ -60,24 +93,10 @@ lemma IsRed_of_subset
   refine Set.Infinite.image ?_ hS
   exact injOn_subtype_val
 
-lemma IsBlue_of_subset
-    {P : ℕ → ℕ → Prop} {a : ℕ} {S : Set ℕ}
-    (hS : IsBlue P a S)
-    {T : Set ℕ} (hT : S ⊆ T) :
-    IsBlue P a T := by
-  simp only [IsBlue] at hS ⊢
-  refine Set.Infinite.of_image Subtype.val ?_
-  simp only [subtype_eq_subset (fun b ↦ ¬P a b)]
-  have : {b ∈ S | ¬P a b} ⊆ {b ∈ T | ¬P a b} := by
-    intro b hb
-    simp only [mem_setOf_eq] at hb ⊢
-    exact ⟨hT hb.1, hb.2⟩
-  refine Set.Infinite.mono this ?_; clear this
-  rw [←subtype_eq_subset _]
-  refine Set.Infinite.image ?_ hS
-  exact injOn_subtype_val
-
--- for any element of an infinite set, either IsRed or IsBlue
+/- 
+For any element `a` of an Infinite set `S`, one of `IsRed S` or `IsBlue S`
+holds wrt `a`.
+-/
 theorem IsRed_or_IsBlue
     (P : ℕ → ℕ → Prop) (a : ℕ) {S : Set ℕ} (hS : S.Infinite) :
     IsRed P a S ∨ IsBlue P a S := by
@@ -102,28 +121,41 @@ theorem IsRed_or_IsBlue
 set_option pp.proofs true 
 set_option pp.proofs.withType true
 
--- we will be implementing the algorithm with a step function, that steps through one iteration
--- of the loop.
+/- 
+We will be implementing the algorithm by first implementing a step function 
+that steps through one iteration of the loop, proving facts about this step
+function, then collating it together to yield a function from `ℕ`.
 
--- it will return the minimum element of S and the newly filtered S
-noncomputable def step (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) : ℕ × Set ℕ := by
+Given a set `S` and a proof that `S` is Infinite, it will return the minimum 
+element of `S` and the newly filtered `S`, as according to our algorithm.
+(Note though, that rather than explicitly filtering out all unsatisfactory
+candidates with a set difference, we instead directly include all satisfactory
+candidates. The elements within are the same, regardless of method.)
+-/
+noncomputable def step (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) : 
+    ℕ × Set ℕ := by
   have S_nonempty : ∃ a, a ∈ S := Set.Infinite.nonempty hS
+  /-
+  Note that `Nat.find` always finds the minimum matching candidate. 
+  Since the only condition is to be in `S`, `Nat.find` will give us the minimum
+  element of `S`, as desired.
+  -/
   set a := Nat.find S_nonempty
   refine ⟨a, ?_⟩
   set S' := S \ {a}
 
   if IsRed P a S' then
     exact {b ∈ S' | P a b}
-  else 
+  else
     exact {b ∈ S' | ¬P a b}
 
-noncomputable def step_val (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) : ℕ :=
+-- And some helper functions to make things easier to keep track of.
+noncomputable def step_val (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) : ℕ := 
   (step P hS).1
-
-noncomputable def step_set (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) : Set ℕ :=
+noncomputable def step_set (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) : Set ℕ := 
   (step P hS).2
 
--- Proof that step_val belongs in the input set
+-- Proof `step_val` belongs in the input set `S`.
 lemma step_mem {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
     step_val P hS ∈ S := by
   have S_nonempty : ∃ a, a ∈ S := Set.Infinite.nonempty hS
@@ -131,7 +163,7 @@ lemma step_mem {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
   change a ∈ S
   exact Nat.find_spec (p := (fun a ↦ a ∈ S)) S_nonempty
 
--- proof that the returned natural is indeed the minimum of the input set
+-- Proof that `step_val` is indeed the minimum of the input set `S`.
 lemma step_min {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
      ∀ b ∈ S, step_val P hS ≤ b := by
   intro b hb
@@ -139,14 +171,14 @@ lemma step_min {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
   change Nat.find S_nonempty ≤ b -- by definition
   exact Nat.find_min' S_nonempty hb
 
--- proof that the returned set is a subset of the input set
+-- Proof that `step_set` is a subset of the input set `S`.
 lemma step_subset {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
     step_set P hS ⊆ S := by
-  set a := (step P hS).1 
+  set a := step_val P hS
   set S' := S \ {a}
   have S'_subset : S' ⊆ S := diff_subset S {a} 
   simp only [step_set, step]
-  split_ifs with h  
+  split_ifs with h
   · change {b ∈ S' | P a b} ⊆ S
     intro b hb
     apply S'_subset
@@ -156,24 +188,25 @@ lemma step_subset {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
   apply S'_subset 
   exact mem_of_mem_inter_left hb
 
--- proof that the returned set is specifically a subset of the input set without the minimum element
+-- Proof that `step_set` is specifically a subset of `S \ {step_val}`.
 lemma step_subset' {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
-    (step P hS).2 ⊆ S \ {(step P hS).1} := by 
-  set a := (step P hS).1 
-  set S' := S \ {a} 
-  simp only [a, S', step]
+    step_set P hS ⊆ S \ {step_val P hS} := by
+  set a := step_val P hS
+  set S' := S \ {a}
+  simp only [a, S', step_set, step]
   split_ifs with h
   · change {b ∈ S' | P a b} ⊆ S'
     exact sep_subset S' fun x ↦ P a x
   change {b ∈ S' | ¬P a b} ⊆ S'
   exact sep_subset S' fun x ↦ ¬P a x
 
--- proof that the returned set is infinite 
+-- Proof that `step_set` is Infinite. 
+-- Thus, given any Infinite set `S`, `step_set` will be once more Infinite.
 lemma step_infinite {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
-    (step P hS).2.Infinite := by 
-  set a := (step P hS).1 
+    (step_set P hS).Infinite := by
+  set a := step_val P hS
   set S' := S \ {a}
-  simp only [step]
+  simp only [step_set, step]
   split_ifs with h 
   · change IsRed P a S' at h
     simp only [IsRed] at h
@@ -182,8 +215,8 @@ lemma step_infinite {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
     refine Set.Infinite.image ?_ h
     exact injOn_subtype_val 
 
-  -- exact same on the other side, using IsRed_or_IsBlue to change 
-  -- ¬IsRed P S' to IsBlue P S'
+  /- Exact same on the other side, using IsRed_or_IsBlue to change 
+  ¬IsRed P S' to IsBlue P S' -/
   change ¬IsRed P a S' at h
   have S'_infinite := Set.Infinite.diff hS (finite_singleton a)
   replace h : IsBlue P a S' := by
@@ -194,13 +227,13 @@ lemma step_infinite {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
   rw [←subtype_eq_subset (fun b ↦ ¬P a b)]
   exact Set.Infinite.image injOn_subtype_val h
 
--- proof that the returned x is less than all elements of the new S
+-- Proof that `step_val` is strictly less than all elements of `step_set`.
 lemma step_lt {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
-    ∀ b ∈ (step P hS).2, (step P hS).1 < b := by
+∀ b ∈ step_set P hS, step_val P hS < b := by
   intro b hb
-  set a := (step P hS).1
+  set a := step_val P hS
   set S' := S \ {a}
-  set T := (step P hS).2 
+  set T := step_set P hS
   have a_le_b : a ≤ b := by
     refine step_min hS b ?_
     exact step_subset hS hb
@@ -211,79 +244,101 @@ lemma step_lt {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite) :
     tauto
   exact lt_of_le_of_ne a_le_b a_ne_b
 
--- Two crucial proofs,
--- showing that IsRed step.1 S implies ∀ b ∈ step.2, P step.1 b,
--- and likewise that ¬IsRed step.1 S implies ∀ b ∈ step.2, P step.1 b
+/- 
+Here, we get to an important part of why the algorithm works.
+
+We show that: 
+⬝ `step_isRed` : 
+    if a step satisfies `IsRed step_val step_set`, then `∀ b ∈ step_set, P step_val b`
+⬝ `step_not_isRed` : 
+    if a step satisfies `¬IsRed step_val step_set`, then `∀ b ∈ step_set, ¬P step_val b`
+
+Combine this with the facts that:
+⬝ each `step_set` is a subset of the last, and
+⬝ each `step_val` is an element of the previous `step_set`,
+And we get that, 
+  if a step satisfies `IsRed step_val step_set`, then, 
+  letting `a ← step_val` for this step,
+  *all subsequent* `step_val`s will satisfy `P a step_val`.
+(Resp. `¬IsRed step_val step_set` and `¬P a step_val`.)
+
+We will show `step_isRed` and `step_not_isRed` by first proving a version with stronger 
+requirements (`step_isRed'` and `step_not_isRed'`), and relaxing to the final versions.
+These two simpler versions are practically true by definition, given how we've set up the `step`
+function.
+-/
 lemma step_isRed'
     {P : ℕ → ℕ → Prop} {S : Set ℕ} {hS : S.Infinite}
-    (h : IsRed P (step P hS).1 (S \ {(step P hS).1}))
-    {b : ℕ} (hb : b ∈ (step P hS).2) :
-    P (step P hS).1 b := by
-  simp only [step] at *
+    (h : IsRed P (step_val P hS) (S \ {step_val P hS}))
+    {b : ℕ} (hb : b ∈ step_set P hS) :
+    P (step_val P hS) b := by
+  simp only [step_val, step_set, step] at *
   split_ifs at hb with h'
   · exact hb.2
   contradiction
 
 lemma step_not_isRed'
     {P : ℕ → ℕ → Prop} {S : Set ℕ} {hS : S.Infinite}
-    (h : ¬IsRed P (step P hS).1 (S \ {(step P hS).1}))
-    {b : ℕ} (hb : b ∈ (step P hS).2) :
-    ¬P (step P hS).1 b := by
-  simp only [step] at *
+    (h : ¬IsRed P (step_val P hS) (S \ {step_val P hS}))
+    {b : ℕ} (hb : b ∈ step_set P hS) :
+    ¬P (step_val P hS) b := by
+  simp only [step_set, step_val, step] at *
   split_ifs at hb with h'
   · contradiction
   exact hb.2
 
 lemma step_isRed
     {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite)
-    (h : IsRed P (step P hS).1 (step P hS).2)
-    {b : ℕ} (hb : b ∈ (step P hS).2) :
-    P (step P hS).1 b := by
+    (h : IsRed P (step_val P hS) (step_set P hS))
+    {b : ℕ} (hb : b ∈ step_set P hS) :
+    P (step_val P hS) b := by
   refine step_isRed' ?_ hb
   refine IsRed_of_subset h ?_
   exact step_subset' hS
 
 lemma step_not_isRed
     {P : ℕ → ℕ → Prop} {S : Set ℕ} (hS : S.Infinite)
-    (h : ¬IsRed P (step P hS).1 (step P hS).2)
-    {b : ℕ} (hb : b ∈ (step P hS).2) :
-    ¬P (step P hS).1 b := by
+    (h : ¬IsRed P (step_val P hS) (step_set P hS))
+    {b : ℕ} (hb : b ∈ step_set P hS) :
+    ¬P (step_val P hS) b := by
+  -- This proof is a fair bit hairier, but still really just boils down to bash.
   refine step_not_isRed' ?_ hb
-  set a := (step P hS).1
+  set a := step_val P hS
   contrapose! h
-  simp only [step]
+  simp only [step_set, step]
   split_ifs with h'; swap
   · contradiction
   clear h' -- h' is duplicate of h
   change IsRed P a {b ∈ S \ {a} | P a b}
-  have : (step P hS).2 = {b ∈ S \ {a} | P a b} := by
-    unfold step
+  have : step_set P hS = {b ∈ S \ {a} | P a b} := by
+    unfold step_set step
     simp only
     split_ifs with h'; swap
     · contradiction
     rfl
   rw [←this]
-  change {b : (step P hS).2 | P a b}.Infinite
-  have prf : (step P hS).2.Infinite := step_infinite hS
-  have is_same : {b : (step P hS).2 | P a b} = (step P hS).2 := by
+  change {b : (step_set P hS) | P a b}.Infinite
+  have prf : (step_set P hS).Infinite := step_infinite hS
+  have is_same : {b : (step_set P hS) | P a b} = (step_set P hS) := by
     ext b; constructor <;> intro hb
-    · replace hb : P a b ∧ b ∈ (step P hS).2 := by simp at hb; assumption
+    · replace hb : P a b ∧ b ∈ step_set P hS := by simp at hb; assumption
       exact hb.2
-    suffices P a b ∧ b ∈ (step P hS).2 by simpa
+    suffices P a b ∧ b ∈ step_set P hS by simpa
     refine ⟨?_, hb⟩
-    simp only [step] at hb
+    simp only [step_set, step] at hb
     split_ifs at hb with h'
     · exact hb.2
     contradiction
   rw [←is_same] at prf
   refine Set.Infinite.of_image Subtype.val prf
 
--- Here, we define a helper step function that incorporates a proof of the infiniteness
--- of the returned set as well, in preparation for the recursive step. 
+/- 
+Here, we define a helper step function that incorporates a proof of the infiniteness
+of the returned set as well, in preparation for the recursive step. 
+-/
 noncomputable def step' (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) :
-    ℕ × (T : Set ℕ) ×' T.Infinite := by 
-  set ans := step P hS
-  exact ⟨ans.1, ans.2, step_infinite hS⟩
+    ℕ × (T : Set ℕ) ×' T.Infinite :=
+  ⟨step_val P hS, step_set P hS, step_infinite hS⟩
 -- We also define some helper functions to more easily retrieve the components of the return
 noncomputable def step'_val (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : S.Infinite) : ℕ := 
   (step' P hS).1
@@ -293,157 +348,163 @@ noncomputable def step'_infinite (P : ℕ → ℕ → Prop) {S : Set ℕ} (hS : 
     (step'_set P hS).Infinite := 
   (step' P hS).2.2
 
--- We can now finally convert our step function into a function on the naturals (!!)
-noncomputable def ramsey (P : ℕ → ℕ → Prop) (n : ℕ) : ℕ × (T : Set ℕ) ×' T.Infinite := by
+/- 
+We can now finally convert our step function into a function on the naturals!
+This effectively gives us a function that takes in an index `n` and spits out what our state would
+be on the `n`th iteration of our algorithm.
+-/
+noncomputable def iter (P : ℕ → ℕ → Prop) (n : ℕ) : ℕ × (T : Set ℕ) ×' T.Infinite := by
   induction n
   case zero => exact step' P infinite_univ 
   case succ _ ih => exact step' P ih.2.2
 
 -- Ditto for helper functions.
-noncomputable def ramsey_val (P : ℕ → ℕ → Prop) (n : ℕ) : ℕ := (ramsey P n).1
-noncomputable def ramsey_set (P : ℕ → ℕ → Prop) (n : ℕ) : Set ℕ := (ramsey P n).2.1
-noncomputable def ramsey_infinite (P : ℕ → ℕ → Prop) (i : ℕ) : 
-    (ramsey_set P i).Infinite := (ramsey P i).2.2
+noncomputable def iter_val (P : ℕ → ℕ → Prop) (n : ℕ) : ℕ := (iter P n).1
+noncomputable def iter_set (P : ℕ → ℕ → Prop) (n : ℕ) : Set ℕ := (iter P n).2.1
+noncomputable def iter_infinite (P : ℕ → ℕ → Prop) (i : ℕ) :
+    (iter_set P i).Infinite := (iter P i).2.2
 
--- At any step n, the set returned by ramsey P (succ n) is a subset of ramsey P n
-lemma ramsey_subset_succ {P : ℕ → ℕ → Prop} (n : ℕ) : 
-    ramsey_set P n.succ ⊆ ramsey_set P n := by
+-- At any step n, the set returned by iter P (succ n) is a subset of iter P n
+lemma iter_subset_succ {P : ℕ → ℕ → Prop} (n : ℕ) :
+    iter_set P n.succ ⊆ iter_set P n := by
   intro a ha
-  change a ∈ (step' P (ramsey_infinite P n)).2.1 at ha
-  exact step_subset (ramsey_infinite P n) ha
+  -- Unfold one step of the iteration to make obvious what's going on.
+  change a ∈ step_set P (iter_infinite P n) at ha
+  exact step_subset (iter_infinite P n) ha
 
--- We can extrapolate this to apply to (ramsey P (n + k) ⊆ ramsey P n), 
--- by simply iterating this succ property.
-lemma ramsey_subset_add {P : ℕ → ℕ → Prop} (n k : ℕ) :
-    ramsey_set P (n + k) ⊆ ramsey_set P n := by 
+/- We can extrapolate this to apply to (iter (n + k) ⊆ iter n), 
+by simply iterating this succ property. -/
+lemma iter_subset_add {P : ℕ → ℕ → Prop} (n k : ℕ) :
+    iter_set P (n + k) ⊆ iter_set P n := by
   induction k
   case zero => tauto
   case succ k ih => 
-    change ramsey_set P (n + k).succ ⊆ ramsey_set P n
+    -- Restate in terms of succ for clarity
+    change iter_set P (n + k).succ ⊆ iter_set P n
     refine subset_trans ?_ ih
-    exact ramsey_subset_succ (n + k)
+    exact iter_subset_succ (n + k)
 
--- Thus, for any n < m, ramsey.set P m ⊆ ramsey.set P n
-lemma ramsey_subset_of_lt {P : ℕ → ℕ → Prop} {n m : ℕ} (h : n < m) :
-    ramsey_set P m ⊆ ramsey_set P n := by 
+/- Thus, for any n < m, iter_set m ⊆ iter_set n, since 
+n < m implies the existence of some k such that n + k = m. -/
+lemma iter_subset_of_lt {P : ℕ → ℕ → Prop} {n m : ℕ} (h : n < m) :
+    iter_set P m ⊆ iter_set P n := by
   obtain ⟨k, hk⟩ := le_iff_exists_add.mp h.le
   rw [hk]
-  exact ramsey_subset_add n k
+  exact iter_subset_add n k
 
--- We can also use this same proof method to show that,
--- for any n < m, ramsey.val P m ∈ ramsey.set P n.
-lemma ramsey_mem_succ {P : ℕ → ℕ → Prop} (n : ℕ) :
-    ramsey_val P n.succ ∈ ramsey_set P n := by
-  change step_val P (ramsey_infinite P n) ∈ ramsey_set P n
-  have S_nonempty := Set.Infinite.nonempty (ramsey_infinite P n)
-  exact Nat.find_spec (p := fun a ↦ a ∈ ramsey_set P n) S_nonempty
+/- We can also use this same proof method to show that,
+for any n < m, iter_val m ∈ iter_set n. -/
+lemma iter_mem_succ {P : ℕ → ℕ → Prop} (n : ℕ) :
+    iter_val P n.succ ∈ iter_set P n := by
+  change step_val P (iter_infinite P n) ∈ iter_set P n
+  have S_nonempty := Set.Infinite.nonempty (iter_infinite P n)
+  exact Nat.find_spec (p := fun a ↦ a ∈ iter_set P n) S_nonempty
 
-lemma ramsey_mem_add {P : ℕ → ℕ → Prop} (n k : ℕ) :
-    ramsey_val P (n + k).succ ∈ ramsey_set P n := by
-  refine ramsey_subset_add n k ?_
-  exact ramsey_mem_succ (n + k)
+lemma iter_mem_add {P : ℕ → ℕ → Prop} (n k : ℕ) :
+    iter_val P (n + k).succ ∈ iter_set P n := by
+  refine iter_subset_add n k ?_
+  exact iter_mem_succ (n + k)
 
-lemma ramsey_mem_of_lt {P : ℕ → ℕ → Prop} {n m : ℕ} (h : n < m) :
-    ramsey_val P m ∈ ramsey_set P n := by
+lemma iter_mem_of_lt {P : ℕ → ℕ → Prop} {n m : ℕ} (h : n < m) :
+    iter_val P m ∈ iter_set P n := by
   obtain ⟨k, hk1, hk2⟩ := lt_iff_exists_add.mp h
   cases k
   case zero => linarith [hk1]
   case succ k =>
     rw [hk2]
-    exact ramsey_mem_add n k
+    exact iter_mem_add n k
 
--- And to show that ramsey_val is StrictMono
-lemma ramsey_lt_succ {P : ℕ → ℕ → Prop} (n : ℕ) :
-    ramsey_val P n < ramsey_val P n.succ := by
+-- And to show that iter_val is StrictMono.
+lemma iter_lt_succ {P : ℕ → ℕ → Prop} (n : ℕ) :
+    iter_val P n < iter_val P n.succ := by
   cases n
   case zero =>
-    exact step_lt infinite_univ _ (ramsey_mem_succ 0)
+    exact step_lt infinite_univ _ (iter_mem_succ 0)
   case succ n =>
-    exact step_lt (ramsey_infinite P n) (ramsey_val P (n + 1).succ) (ramsey_mem_succ (n + 1))
+    exact step_lt (iter_infinite P n) (iter_val P (n + 1).succ) (iter_mem_succ (n + 1))
 
-lemma ramsey_lt_add {P : ℕ → ℕ → Prop} (n k : ℕ) :
-    ramsey_val P n < ramsey_val P (n + k).succ := by
+lemma iter_lt_add {P : ℕ → ℕ → Prop} (n k : ℕ) :
+    iter_val P n < iter_val P (n + k).succ := by
   induction k
-  case zero => exact ramsey_lt_succ _
-  case succ k ih => exact ih.trans (ramsey_lt_succ _)
+  case zero => exact iter_lt_succ _
+  case succ k ih => exact ih.trans (iter_lt_succ _)
 
-lemma ramsey_lt_of_lt {P : ℕ → ℕ → Prop} {n m : ℕ} (h : n < m) :
-    ramsey_val P n < ramsey_val P m := by
+lemma iter_lt_of_lt {P : ℕ → ℕ → Prop} {n m : ℕ} (h : n < m) :
+    iter_val P n < iter_val P m := by
   obtain ⟨k, hk1, hk2⟩ := lt_iff_exists_add.mp h
   cases k
   case zero => linarith [hk1]
   case succ k =>
     rw [hk2]
-    exact ramsey_lt_add n k
+    exact iter_lt_add n k
 
--- Slight restatement in terms of StrictMono
-lemma ramsey_val_strictMono {P : ℕ → ℕ → Prop} : StrictMono (ramsey_val P) := by
+-- Slight restatement explicitly in terms of StrictMono.
+lemma iter_val_strictMono {P : ℕ → ℕ → Prop} : StrictMono (iter_val P) := by
   intro a b hlt
-  exact ramsey_lt_of_lt hlt
+  exact iter_lt_of_lt hlt
 
-lemma ramsey_isRed
+-- We now extrapolate `step_isRed` and `step_not_isRed` to their `iter` counterparts.
+lemma iter_isRed
     {P : ℕ → ℕ → Prop} {n : ℕ}
-    (h : IsRed P (ramsey_val P n) (ramsey_set P n))
-    {m : ℕ} (hm : m ∈ ramsey_set P n) :
-    P (ramsey_val P n) m := by
-  unfold ramsey_val ramsey_set at *
+    (h : IsRed P (iter_val P n) (iter_set P n))
+    {m : ℕ} (hm : m ∈ iter_set P n) :
+    P (iter_val P n) m := by
+  unfold iter_val iter_set at *
   cases n
   case zero =>
-    unfold ramsey at *
+    unfold iter at *
     simp only [Nat.recAux_zero] at * -- tell the recursion to recognize it's the base case
     refine step_isRed infinite_univ h hm
   case succ n =>
-    change P (ramsey_val P n.succ) m
-    change m ∈ ramsey_set P n.succ at hm
-    change IsRed P (ramsey_val P n.succ) (ramsey_set P n.succ) at h
-    refine step_isRed (ramsey_infinite P n) h hm
+    change P (iter_val P n.succ) m
+    change m ∈ iter_set P n.succ at hm
+    change IsRed P (iter_val P n.succ) (iter_set P n.succ) at h
+    refine step_isRed (iter_infinite P n) h hm
 
--- Ditto.
-lemma ramsey_not_isRed
+-- Ditto. A copy and paste job.
+lemma iter_not_isRed
     {P : ℕ → ℕ → Prop} {n : ℕ}
-    (h : ¬IsRed P (ramsey_val P n) (ramsey_set P n))
-    {m : ℕ} (hm : m ∈ ramsey_set P n) :
-    ¬P (ramsey_val P n) m := by
-  unfold ramsey_val ramsey_set at *
+    (h : ¬IsRed P (iter_val P n) (iter_set P n))
+    {m : ℕ} (hm : m ∈ iter_set P n) :
+    ¬P (iter_val P n) m := by
+  unfold iter_val iter_set at *
   cases n
   case zero =>
-    unfold ramsey at *
+    unfold iter at *
     simp only [Nat.recAux_zero] at * -- tell the recursion to recognize it's the base case
     refine step_not_isRed infinite_univ h hm
   case succ n =>
-    change ¬P (ramsey_val P n.succ) m
-    change m ∈ ramsey_set P n.succ at hm
-    change ¬IsRed P (ramsey_val P n.succ) (ramsey_set P n.succ) at h
-    refine step_not_isRed (ramsey_infinite P n) h hm
+    change ¬P (iter_val P n.succ) m
+    change m ∈ iter_set P n.succ at hm
+    change ¬IsRed P (iter_val P n.succ) (iter_set P n.succ) at h
+    refine step_not_isRed (iter_infinite P n) h hm
 
 
--- We can now use this to prove that if the nth ramsey_set IsRed,
--- it satisfies ∀ m, n < m → P (ramsey_val n) (ramsey_val m),
--- and likewise if the nth ramsey_set ¬IsRed,
--- it satisfies ∀ m, n < m → ¬ P (ramsey_val n) (ramsey_val m)
-
-lemma ramsey_lt_isRed
+/- We can now use this to prove that if the `n`th `iter_set` `IsRed`,
+it satisfies `∀ m, n < m → P (iter_val n) (iter_val m)`,and likewise if the 
+`n`th `iter_set` `¬IsRed`, it satisfies `∀ m, n < m → ¬ P (iter_val n) (iter_val m)` -/
+lemma iter_isRed_lt
     {P : ℕ → ℕ → Prop} {n : ℕ}
-    (h : IsRed P (ramsey_val P n) (ramsey_set P n))
+    (h : IsRed P (iter_val P n) (iter_set P n))
     {m : ℕ} (hlt : n < m) :
-    P (ramsey_val P n) (ramsey_val P m) := by
-  have h_mem : ramsey_val P m ∈ ramsey_set P n :=
-    ramsey_mem_of_lt hlt
-  exact ramsey_isRed h h_mem
+    P (iter_val P n) (iter_val P m) := by
+  have h_mem : iter_val P m ∈ iter_set P n :=
+    iter_mem_of_lt hlt
+  exact iter_isRed h h_mem
 
-lemma ramsey_lt_not_isRed
+lemma iter_not_isRed_lt
     {P : ℕ → ℕ → Prop} {n : ℕ}
-    (h : ¬IsRed P (ramsey_val P n) (ramsey_set P n))
+    (h : ¬IsRed P (iter_val P n) (iter_set P n))
     {m : ℕ} (hlt : n < m) :
-    ¬P (ramsey_val P n) (ramsey_val P m) := by
-  have h_mem : ramsey_val P m ∈ ramsey_set P n :=
-    ramsey_mem_of_lt hlt
-  exact ramsey_not_isRed h h_mem
+    ¬P (iter_val P n) (iter_val P m) := by
+  have h_mem : iter_val P m ∈ iter_set P n :=
+    iter_mem_of_lt hlt
+  exact iter_not_isRed h h_mem
 
--- For every n, IsRed (ramsey_set n) or ¬IsRed (ramsey_set n) holds by excluded-middle.
--- Since there are infinite n to draw upon, we know that at least one of
--- {n | IsRed (ramsey_set n)}.Infinite and {n | ¬IsRed (ramsey_set n)}.Infinite
--- must hold true by pigeonhole.
+/- For every n, `IsRed (iter_set n)` or `¬IsRed (iter_set n)` holds by excluded-middle.
+Since there are infinite n to draw upon, we know that at least one of
+`{n | IsRed (iter_set n)}.Infinite` and `{n | ¬IsRed (iter_set n)}.Infinite`
+must hold true by pigeonhole. -/
 
 lemma infinite_pigeonhole (P : ℕ → Prop) :
     {n | P n}.Infinite ∨
@@ -458,16 +519,29 @@ lemma infinite_pigeonhole (P : ℕ → Prop) :
   rw [this] at h
   exact infinite_of_finite_compl h
 
+-- Specialized to our case.
 lemma pigeonhole_argument (P : ℕ → ℕ → Prop) :
-    {n | IsRed P (ramsey_val P n) (ramsey_set P n)}.Infinite ∨
-    {n | ¬IsRed P (ramsey_val P n) (ramsey_set P n)}.Infinite :=
+    {n | IsRed P (iter_val P n) (iter_set P n)}.Infinite ∨
+    {n | ¬IsRed P (iter_val P n) (iter_set P n)}.Infinite :=
   infinite_pigeonhole _
 
+/- To complete our proof, we first casework to determine which of
+`{n | IsRed (iter_set n)}.Infinite` and `{n | ¬IsRed (iter_set n)}.Infinite` hold true.
+WLOG, assume `{n | IsRed (iter_set n)}.Infinite`. 
+We then simply equip `{n | IsRed (iter_set n)}` with a (strict) ordering (where `a 0` returns 
+the smallest element of `{n | IsRed (iter_set n)}`, `a 1` returns the second-smallest, and so on) 
+*et voila!*, we now have that `∀ i j, i < j → P (iter_val (a i)) (iter_val (a j))`! 
+(resp. `∀ i j, i < j → ¬P (iter_val (a i)) (iter_val a j))`)
+
+Thus, we prove an auxiliary lemma here that makes it easier to equip such an ordering.
+To do this, we basically copy what we did for the `step` and `iter` functions, with all the
+complexities relating to `IsRed` and `P` and so forth stripped away.
+
+It ain't very pretty, but it's also not interesting.
+-/
 lemma infinite_natural_set_admits_strict_order
     {S : Set ℕ} (hS : S.Infinite) :
     ∃ a : ℕ → ℕ, StrictMono a ∧ ∀ i, a i ∈ S := by
-  -- we do the same thing as our original step function, but with
-  -- the extra condition of needing IsRed stripped away
   let s {S : Set ℕ} (hS : S.Infinite) : ℕ × (T : Set ℕ) ×' T.Infinite := by
     have S_nonempty := Set.Infinite.nonempty hS
     set x : ℕ := Nat.find S_nonempty
@@ -500,8 +574,8 @@ lemma infinite_natural_set_admits_strict_order
   let a' (i : ℕ) : ℕ × (T : Set ℕ) ×' T.Infinite := by
     induction i
     case zero => exact s hS
-    case succ i ih =>
-      obtain ⟨x, T, T_inf⟩ := ih
+    case succ _ ih =>
+      obtain ⟨_, _, T_inf⟩ := ih
       exact s T_inf
   have a'_subset (i : ℕ) : (a' i).2.1 ⊆ S := by
     induction i
@@ -541,22 +615,22 @@ lemma infinite_natural_set_admits_strict_order
 theorem ramseyGraph (P : ℕ → ℕ → Prop) :
   ∃ a : ℕ → ℕ, StrictMono a ∧
     ((∀ {i j}, i < j → P (a i) (a j)) ∨ (∀ {i j}, i < j → ¬ P (a i) (a j))) := by
-  if h_inf : {n | IsRed P (ramsey_val P n) (ramsey_set P n)}.Infinite then
+  if h_inf : {n | IsRed P (iter_val P n) (iter_set P n)}.Infinite then
     obtain ⟨a, a_strictMono, ha⟩ := infinite_natural_set_admits_strict_order h_inf
-    use (ramsey_val P ∘ a)
-    refine ⟨StrictMono.comp ramsey_val_strictMono a_strictMono, ?_⟩
+    use (iter_val P ∘ a)
+    refine ⟨StrictMono.comp iter_val_strictMono a_strictMono, ?_⟩
     left
     intro i j hlt
-    have h_isRed : IsRed P (ramsey_val P (a i)) (ramsey_set P (a i)) :=
+    have h_isRed : IsRed P (iter_val P (a i)) (iter_set P (a i)) :=
       ha i
-    exact ramsey_lt_isRed h_isRed (a_strictMono hlt)
+    exact iter_isRed_lt h_isRed (a_strictMono hlt)
   else
     apply or_iff_not_imp_left.mp (pigeonhole_argument P) at h_inf
     obtain ⟨a, a_strictMono, ha⟩ := infinite_natural_set_admits_strict_order h_inf
-    use (ramsey_val P ∘ a)
-    refine ⟨StrictMono.comp ramsey_val_strictMono a_strictMono, ?_⟩
+    use (iter_val P ∘ a)
+    refine ⟨StrictMono.comp iter_val_strictMono a_strictMono, ?_⟩
     right
     intro i j hlt
-    have h_not_isRed : ¬IsRed P (ramsey_val P (a i)) (ramsey_set P (a i)) :=
+    have h_not_isRed : ¬IsRed P (iter_val P (a i)) (iter_set P (a i)) :=
       ha i
-    exact ramsey_lt_not_isRed h_not_isRed (a_strictMono hlt)
+    exact iter_not_isRed_lt h_not_isRed (a_strictMono hlt)
