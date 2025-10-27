@@ -1,5 +1,16 @@
 **CO739 : Formalization in Combinatorics**
 
+**2025-10-27 Update**: 
+This is my (Richard Zhang's) repository for my work in CO739 at the University of Waterloo.
+My final project for the course is located in the file `CO739/Project/Ramsey.lean` --- 
+it's a (sorry-free) proof of a version of Ramsey's theorem on sequences of natural numbers.
+
+I also have (sorry-free) solutions to several of the exercises under `CO739/Exercises/`, namely 
+`WellOrder.lean`, `Zorn.lean`, `WellQuasiOrder.lean`, and `SquareSum.lean`.
+The original versions of the exercises can be seen under the `main` branch of this repository.
+
+---
+
 This is the repository of information and exercises for CO739,
 a course taking place in the Spring 2024 Term at the University of Waterloo. 
 
